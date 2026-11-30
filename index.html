@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>justmishchief photobooth</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f4f2ee">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Photobooth">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f2ee;--surf:#ebe8e2;--surf2:#e0dcd5;--line:rgba(43,42,40,.18);--tx:#2b2a28;--mut:#7a766e;--acc:#2b2a28;--onacc:#f4f2ee;color-scheme:light}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-behavior:smooth;scrollbar-gutter:stable;-webkit-text-size-adjust:100%}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;overflow-x:hidden;min-height:100dvh;font-family:"Archivo",system-ui,sans-serif;background:var(--bg);color:var(--tx);line-height:1.5}
+button,canvas,img,summary{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus,summary:focus{outline:none}
+button:focus-visible,summary:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #5fb89f;outline-offset:2px}
+h1,h2,h3,h4{margin:0}
+.k{font-family:"Space Mono",monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:0 0 10px}
+h2{font-size:clamp(26px,4vw,38px);font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.wrap{max-width:1120px;margin:0 auto;padding:0 28px}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip{min-height:34px;border:1px solid var(--line);background:transparent;border-radius:8px;padding:7px 12px;font-size:13.5px;font-weight:500;white-space:nowrap}
+.chip[aria-pressed="true"]{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+.chip:disabled{opacity:.5;cursor:default}
+.pill{border:1px solid var(--line);background:var(--surf);border-radius:10px;padding:8px 14px;font-weight:600}
+.empty{grid-column:1/-1;text-align:center;color:var(--mut);padding:26px 8px;border:1px dashed var(--line);border-radius:12px}
+.top{position:sticky;top:env(safe-area-inset-top,0px);margin-top:calc(-1 * env(safe-area-inset-top,0px));z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.top{padding-top:env(safe-area-inset-top,0px)}
+.top .in{max-width:1120px;margin:0 auto;padding:12px 20px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px}
+.top .in>:first-child{justify-self:start}.top .in>:last-child{justify-self:end}
+.top .in b{text-align:center;white-space:nowrap}
+/* landing page: header, info tabs, the booth drawing */
+.lhead{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px 14px;padding:18px 0 6px}
+#landing .wrap{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+.itabs{display:flex;flex-wrap:wrap;gap:0 26px;padding:12px 0 0;margin-bottom:14px;border-bottom:1px solid var(--line)}
+/* tabs never scroll sideways: they shrink on small phones and wrap to a 2nd line only if they really don't fit */
+@media(max-width:480px){.itabs{gap:0 12px}.itab{font-size:13.5px}}
+@media(max-width:380px){.itabs{gap:0 9px}.itab{font-size:12.5px}}
+.itab{border:0;background:none;padding:8px 0 10px;font-weight:600;font-size:15px;color:var(--mut);border-bottom:2px solid transparent;white-space:nowrap}
+.itab:hover{color:var(--tx)}.itab[aria-expanded="true"]{color:var(--tx);border-bottom-color:var(--tx)}
+.ipanel{max-width:640px;padding:22px 0 26px}
+.ipanel ol,.ipanel ul{margin:0;padding:0;list-style:none;display:grid;gap:7px;font-size:14.5px}
+.ipanel ol{counter-reset:s}.ipanel ol li::before{counter-increment:s;content:counter(s) ". ";color:var(--mut);font-family:"Space Mono",monospace}
+.ipanel p{margin:0 0 10px;font-size:14.5px}.ipanel p b{font-weight:600}
+.ipanel .btn{display:inline-block;margin-top:6px;border:1px solid var(--tx);background:var(--tx);color:var(--bg);border-radius:10px;padding:10px 18px;font-weight:600}
+details{border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;padding:9px 0;font-weight:600;font-size:14.5px;display:flex;justify-content:space-between;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-family:"Space Mono",monospace;color:var(--mut)}
+details[open] summary::after{content:"\2212"}
+details p{padding:0 0 10px;color:var(--mut)}
+.ipanel details ul{padding:2px 0 12px;color:var(--mut)}
+.ipanel a{text-decoration:underline;text-underline-offset:3px}
+.art{position:relative;width:min(100%,640px,max(260px,calc((100dvh - 200px)*.93)));margin:auto;--hx:55.77%;--hy:25%;--hw:30.77%;--hh:53.57%}
+.art img,.art svg{display:block;width:100%;height:auto}
+.art img{mix-blend-mode:multiply}
+.hot{position:absolute;left:var(--hx);top:var(--hy);width:var(--hw);height:var(--hh);background:transparent;border:2px solid transparent;border-radius:6px;cursor:pointer;padding:0}
+.hot:hover,.hot:focus-visible{border-color:var(--tx);background:rgba(43,42,40,.06)}
+.hint{text-align:center;color:var(--mut);font-size:12px;font-family:"Space Mono",monospace;margin:6px 0 22px}
+#landing.opening .art{transition:transform .65s cubic-bezier(.65,0,.35,1),opacity .65s;transform:scale(2.8);opacity:0}
+#landing.opening .itabs,#landing.opening .ipanel,#landing.opening .lhead,#landing.opening .hint{opacity:0;transition:opacity .3s}
+/* scrapbook page (polaroid grid) */
+.shead{padding-top:30px}
+.snote{color:var(--mut);font-size:14px;margin:6px 0 0;max-width:600px}
+.segs{display:inline-flex;gap:6px;margin:18px 0 0}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:30px 22px;padding:26px 0 50px}
+.sbk{position:relative;margin:0;background:#fff;padding:10px 10px 8px;box-shadow:0 6px 14px rgba(43,42,40,.16);transform:rotate(var(--r,0deg));transition:transform .2s}
+.sbk:hover{transform:rotate(0) scale(1.02)}
+.sbk::before{content:"";position:absolute;top:-9px;left:50%;width:70px;height:18px;background:rgba(190,185,175,.75);transform:translateX(-50%) rotate(-3deg)}
+.sbk img,.sbk video{width:100%;display:block;background:#000}
+.sbk figcaption{font-family:"Space Mono",monospace;font-size:11px;color:var(--mut);margin:8px 0 6px}
+.sbk .chip{padding:5px 11px;font-size:13px}
+.dlg{position:fixed;inset:0;z-index:80;background:rgba(43,42,40,.45);display:flex;align-items:center;justify-content:center;padding:20px}
+.dlg[hidden]{display:none}
+.dbox{background:var(--bg);border-radius:16px;padding:22px;max-width:380px;width:100%;display:grid;gap:10px}
+.dbox p{margin:0;color:var(--mut);font-size:14px}
+.opt{text-align:left;border:1px solid var(--line);background:var(--surf);border-radius:12px;padding:12px 14px;display:grid;gap:2px}
+.opt b{font-size:16px}.opt span{color:var(--mut);font-size:13.5px}
+.opt:hover:not(:disabled){border-color:var(--tx)}.opt:disabled{opacity:.55;cursor:default}
+/* ============ booth page (camera + side options) ============ */
+/* layout uses grid areas: stage / photos / side. on phones the order becomes stage, side, photos. don't mess with this without testing mobile */
+.bwrap{max-width:1120px;margin:0 auto;padding:28px 20px 56px}
+@media(max-width:560px){.bwrap{padding:20px 14px 44px}.wrap{padding:0 14px}.top .in{padding:10px 14px}.bhead{margin-bottom:16px}.seg{width:100%}.seg .tab{flex:1}}
+.sp{display:block;width:1px;height:1px}
+.bhead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:22px;min-height:84px}
+.seg{display:inline-flex;background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:3px}
+.tab{border:0;background:transparent;padding:8px 16px;border-radius:8px;font-weight:600;color:var(--mut)}
+.tab[aria-pressed="true"]{background:var(--acc);color:var(--onacc)}
+.bgrid{display:grid;gap:20px 24px;grid-template-columns:minmax(0,1fr) clamp(280px,32vw,340px);grid-template-areas:"stage side" "photos side";align-items:start}
+.stage{grid-area:stage}.photos{grid-area:photos}.side{grid-area:side;position:sticky;top:76px;max-height:calc(100dvh - 92px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-bottom:2px}
+@media(max-width:820px){.bgrid{grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "side" "photos"}.side{position:static;max-height:none;overflow:visible}}
+@media(min-width:560px) and (max-width:820px){.side{grid-template-columns:1fr 1fr;align-items:start}}
+.stage{min-width:0}
+.panel{background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:16px}
+.side{display:grid;gap:14px;min-width:0}
+.g{font-family:"Space Mono",monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:16px 0 7px}
+.g:first-child{margin-top:0}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.str{display:flex;align-items:center;gap:10px}
+.str input{flex:1;min-width:0;accent-color:var(--acc)}.str b{min-width:42px;text-align:right;font-family:"Space Mono",monospace;font-size:13px}
+.og{display:grid;grid-template-columns:1fr 1fr;gap:16px 14px}
+@media(max-width:360px){.og{grid-template-columns:1fr}}
+.og .g{margin:0 0 6px}.og .chip{padding:6px 11px}.og .row{gap:5px}
+.sw{width:30px;height:30px;padding:0;border-radius:50%;background:var(--c);border:1px solid var(--line)}
+.sw[aria-pressed="true"]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--acc)}
+.frame{border:1px solid var(--line);border-radius:16px;padding:8px;background:var(--surf)}
+.frame.portrait{max-width:min(420px,calc((100dvh - 260px)*.75));min-width:240px;margin:0 auto}
+.screen{position:relative;aspect-ratio:4/3;background:#000;border-radius:10px;overflow:hidden}
+canvas#view{width:100%;height:100%;display:block}
+#count{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-weight:800;font-size:min(34vw,170px,40vh);color:#fff;text-shadow:0 0 18px #000}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .35s}
+#rec{position:absolute;top:8px;left:10px;display:none;color:#fff;background:rgba(0,0,0,.55);padding:2px 8px;border-radius:6px;font-size:13px}
+#rec b{color:#f55}
+#msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;color:#fff;font-size:15px}
+.mini{position:absolute;right:8px;top:8px;width:34px;height:34px;border-radius:8px;border:0;background:rgba(255,255,255,.88);color:#2b2a28;font-size:17px;z-index:3}
+.shutter{flex-wrap:wrap;display:flex;align-items:center;justify-content:center;gap:22px;margin-top:20px}
+.shutter .pill{min-width:88px;padding:10px 18px}
+.snap{position:relative;width:74px;height:74px;border-radius:50%;border:4px solid var(--tx);background:transparent;padding:0}
+.snap::after{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--tx);transition:transform .1s}
+.snap:active::after{transform:scale(.86)}.snap:disabled{opacity:.45}
+.drop{display:block;border:1.5px dashed var(--line);border-radius:14px;padding:38px 14px;text-align:center;color:var(--mut);cursor:pointer;margin-bottom:16px}
+.drop strong{color:var(--tx)}.drop.over{border-color:var(--acc);background:var(--surf2)}
+#out,#ugrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;align-items:start}
+.photos{margin-top:8px;min-width:0}
+.item{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:10px}
+.item img,.item video,.item canvas{width:100%;display:block;border-radius:6px;background:#000}
+.item .row{justify-content:center;margin-top:10px}
+.item .chip{padding:5px 12px;font-size:13px}
+/* fullscreen camera mode (the .full class gets added from js) */
+#fsBar{display:none;position:absolute;left:0;right:0;bottom:0;z-index:3;gap:8px;justify-content:center;flex-wrap:wrap;padding:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,rgba(0,0,0,.75))}
+#fsBar .chip{background:#fff;color:#2b2a28;border-color:#fff}
+#fsName{align-self:center;min-width:110px;text-align:center;color:#fff;font-weight:600}
+.screen.full{position:fixed;inset:0;z-index:50;width:100vw;height:100vh;height:100dvh;aspect-ratio:auto;border-radius:0;border:0}
+.screen.full canvas#view{object-fit:contain}
+.screen.full #fsBar{display:flex}
+.screen.full .mini{display:none}
+.screen.full #rec{top:calc(10px + env(safe-area-inset-top,0px))}
+#app.in{animation:ain .45s ease both}@keyframes ain{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){#landing.opening .art{transition:none}#app.in{animation:none}}
+
+/* ============ polish: the pretty stuff, safe to tweak freely ============ */
+/* (these rules come after the base ones on purpose, so they override them) */
+:root{--sh1:0 1px 2px rgba(43,42,40,.06),0 6px 18px rgba(43,42,40,.07);--sh2:0 2px 4px rgba(43,42,40,.08),0 14px 34px rgba(43,42,40,.12);--paper:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .17 0 0 0 0 .16 0 0 0 0 .15 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+body{background:var(--bg) var(--paper);background-attachment:fixed}
+h2{letter-spacing:-.03em}
+.k{display:flex;align-items:center;gap:8px}
+.k::before{content:"";width:18px;height:1px;background:var(--mut)}
+.lhead .k::before{display:none}
+.lhead b{font-size:15px;letter-spacing:.12em;text-transform:uppercase;font-weight:800}
+.top{background:rgba(244,242,238,.82);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.top .in b{font-family:"Space Mono",monospace;font-size:13px;letter-spacing:.2em;text-transform:uppercase}
+.pill,.chip,.tab,.opt{transition:transform .15s ease,box-shadow .2s ease,background .2s,border-color .2s,color .2s}
+.pill{box-shadow:var(--sh1)}
+.pill:hover,.chip:hover:not(:disabled):not([aria-pressed="true"]){transform:translateY(-1px);box-shadow:var(--sh1);border-color:rgba(43,42,40,.4)}
+.pill:active,.chip:active,.tab:active{transform:translateY(0) scale(.97)}
+.chip{border-radius:999px}
+.chip[aria-pressed="true"]{box-shadow:0 3px 10px rgba(43,42,40,.25)}
+.seg{border-radius:999px;box-shadow:inset 0 1px 3px rgba(43,42,40,.08)}
+.tab{border-radius:999px}
+.tab[aria-pressed="true"]{box-shadow:0 3px 10px rgba(43,42,40,.25)}
+.panel{border-radius:18px;box-shadow:var(--sh1);background:linear-gradient(180deg,#eeebe5,var(--surf))}
+.g{display:flex;align-items:center;gap:8px}
+.g::after{content:"";flex:1;height:1px;background:var(--line)}
+.sw{box-shadow:inset 0 0 0 1px rgba(43,42,40,.12),0 2px 5px rgba(43,42,40,.12);transition:transform .15s}
+.sw:hover{transform:scale(1.12)}
+.str input{height:4px}
+/* camera monitor look */
+.frame{border-radius:22px;padding:10px;background:linear-gradient(180deg,#efece6,var(--surf2));box-shadow:var(--sh2),inset 0 1px 0 rgba(255,255,255,.7)}
+.screen{border-radius:14px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),inset 0 0 40px rgba(0,0,0,.5)}
+.screen:not(.full)::before,.screen:not(.full)::after{content:"";position:absolute;width:22px;height:22px;z-index:2;pointer-events:none;border:2px solid rgba(255,255,255,.55)}
+.screen:not(.full)::before{left:12px;bottom:12px;border-width:0 0 2px 2px;border-radius:0 0 0 4px}
+.screen:not(.full)::after{right:12px;bottom:12px;border-width:0 2px 2px 0;border-radius:0 0 4px 0}
+.mini{border-radius:50%;box-shadow:0 2px 8px rgba(0,0,0,.25);transition:transform .15s}.mini:hover{transform:scale(1.08)}
+#rec{border-radius:999px;padding:3px 10px;animation:blink 1.4s steps(2,jump-none) infinite}
+@keyframes blink{50%{opacity:.7}}
+.snap{border-width:3px;background:var(--bg);box-shadow:var(--sh2);transition:transform .15s,box-shadow .2s}
+.snap:hover:not(:disabled){transform:scale(1.06)}
+.snap::after{inset:6px}
+.shutter{gap:26px}
+.drop{border-radius:20px;background:rgba(255,255,255,.35);transition:background .2s,border-color .2s,transform .2s}
+.drop:hover{background:rgba(255,255,255,.6);border-color:var(--tx)}
+.empty{border-radius:16px;background:rgba(255,255,255,.3);font-family:"Space Mono",monospace;font-size:12.5px}
+/* photo cards tilt a bit like polaroids */
+.item{background:#fffdf9;border:0;border-radius:6px;padding:10px 10px 12px;box-shadow:var(--sh1);transition:transform .25s,box-shadow .25s}
+.item:nth-child(odd){transform:rotate(-1deg)}.item:nth-child(even){transform:rotate(1deg)}
+.item:hover{transform:rotate(0) translateY(-3px);box-shadow:var(--sh2)}
+.item img,.item video,.item canvas{border-radius:3px}
+.sbk{border-radius:3px;box-shadow:var(--sh2)}
+.dbox{border-radius:22px;box-shadow:var(--sh2)}
+.dlg{-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.opt{border-radius:14px}.opt:hover:not(:disabled){transform:translateY(-1px);box-shadow:var(--sh1)}
+.itab{position:relative}
+/* booth drawing: bulbs blink, curtain sways on hover */
+.art svg{filter:drop-shadow(0 18px 22px rgba(43,42,40,.12))}
+.bulb{fill:#2b2a28;stroke:none;animation:bulb 2.4s ease-in-out infinite}
+.bulb:nth-of-type(even){animation-delay:1.2s}
+@keyframes bulb{50%{opacity:.25}}
+.folds{transition:transform .4s}
+.art:hover .folds,.hot:focus-visible~* .folds{animation:sway 1.8s ease-in-out infinite}
+@keyframes sway{50%{transform:translateX(3px)}}
+.hot{border-radius:2px}
+.hot:hover,.hot:focus-visible{background:rgba(43,42,40,.04);border-color:transparent}
+.hint{letter-spacing:.06em;animation:hintp 2.6s ease-in-out infinite}
+@keyframes hintp{50%{opacity:.45}}
+/* fade-up when things load. reduced-motion users get none (rule below) */
+@keyframes up{from{opacity:0;transform:translateY(10px)}}
+.bhead,.frame,.shutter,.side .panel,.photos,.shead,.lhead,.itabs{animation:up .5s cubic-bezier(.2,.7,.2,1) both}
+.side .panel:nth-child(2){animation-delay:.08s}.shutter{animation-delay:.1s}.photos{animation-delay:.15s}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.slot{position:absolute;background:#e0dcd5 center/cover no-repeat;border-radius:1px;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(43,42,40,.15)}
+.winhot{position:absolute;left:15.4%;top:26.4%;width:28.8%;height:19.6%;padding:0;border:2px solid transparent;border-radius:4px;background:transparent;cursor:pointer}
+.winhot:hover,.winhot:focus-visible{border-color:var(--tx);background:rgba(43,42,40,.05)}
+#toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:120;background:var(--tx);color:var(--bg);padding:11px 18px;border-radius:999px;font-size:14px;font-weight:600;box-shadow:0 8px 24px rgba(43,42,40,.3);transition:opacity .25s,transform .25s;max-width:calc(100vw - 32px);text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.chip.danger:hover{border-color:#b3121c;color:#b3121c}
+body:not(.pub-on) .pubui{display:none!important}body.pub-on .privonly{display:none!important}
+</style>
+</head>
+<body>
+<div id="landing">
+<div class="wrap">
+  <div class="lhead"><b>justmishchief photobooth</b><span class="k" style="margin:0">Free &middot; Private</span></div>
+  <div class="itabs" role="group" aria-label="Info">
+    <button class="itab" data-p="scrap" aria-expanded="false">Scrapbook</button>
+    <button class="itab" data-p="install" aria-expanded="false" id="installTab">Install</button>
+    <button class="itab" data-p="faq" aria-expanded="false">FAQ</button>
+    <button class="itab" data-p="about" aria-expanded="false">About</button>
+  </div>
+  <div class="ipanel" id="ipanel" hidden>
+    <div data-panel="scrap" hidden>
+      <div class="privonly"><p>Keep your favourite photos and strips in the scrapbook. They are saved only on your device, so nobody else can see them.</p><p style="margin-top:12px">Private photos are lost if you clear your browser data.</p></div><div class="pubui"><p>Keep your favourite photos in the scrapbook. When you add photos you choose who can see them:</p>
+      <ul><li><b>Private</b>: saved only on your device. Nobody else can see them.</li><li><b>Public</b>: added to the site's scrapbook for everyone to see. Public photos are checked before they appear.</li></ul>
+      <p style="margin-top:12px">Videos can only be private. Private photos are lost if you clear your browser data.</p></div>
+      <button class="btn" id="openScrap">Open scrapbook</button>
+    </div>
+    <div data-panel="install" hidden>
+      <p>Install this photobooth as an app. It opens in its own window with its own icon, and there is nothing to download or set up.</p>
+      <button class="btn" id="installNow">Install app</button>
+      <p id="installStatus" style="margin-top:12px;color:var(--mut)"></p>
+      <ol id="installHelp" style="margin-top:6px"></ol>
+    </div>
+    <div data-panel="about" hidden>
+      <p><b>justmishchief photobooth</b> is a free photobooth that runs in your browser.</p>
+      <p>It was designed and built by <b>justmishchief</b>, a self-taught builder who likes making small tools and games. More of the work is at <a href="https://justmishchief.xyz" target="_blank" rel="noopener">justmishchief.xyz</a>.</p>
+    </div>
+    <div data-panel="faq" hidden>
+      <details><summary>How does it work?</summary><ul><li>1. Open the booth.</li><li>2. Pick a filter, then shoot or upload.</li><li>3. Save your strip, or keep it in the scrapbook.</li></ul></details>
+      <details><summary>What can I do here?</summary><ul><li>Photo strips of 1, 2 or 4</li><li>Upload photos and add a filter</li><li>Record video</li><li>Frame, caption, mirror, portrait</li><li>Keep your favourites in a scrapbook</li></ul></details>
+      <details><summary>Is it free?</summary><p>Yes. No sign-up, no watermark.</p></details>
+      <details><summary>Are photos uploaded anywhere?</summary><p>No. Photos you take stay in your browser. <span class="privonly">Scrapbook photos stay on your device.</span><span class="pubui">Private scrapbook photos stay on your device, public ones are shared on the site.</span></p></details>
+      <details><summary>Works on phones?</summary><p>Yes, with front and back camera and portrait mode.</p></details>
+      <details><summary>Camera not starting?</summary><p>Allow camera access. It needs a secure (https) page, and no other app using the camera.</p></details>
+    </div>
+  </div>
+  <div class="art" id="art">
+    <svg id="boothSvg" viewBox="0 0 520 560" fill="none" stroke="#2b2a28" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="A photobooth with a curtain door">
+      <circle class="bulb" cx="130" cy="8" r="3"/><circle class="bulb" cx="156" cy="8" r="3"/><circle class="bulb" cx="182" cy="8" r="3"/><circle class="bulb" cx="208" cy="8" r="3"/><circle class="bulb" cx="234" cy="8" r="3"/><circle class="bulb" cx="260" cy="8" r="3"/><circle class="bulb" cx="286" cy="8" r="3"/><circle class="bulb" cx="312" cy="8" r="3"/><circle class="bulb" cx="338" cy="8" r="3"/><circle class="bulb" cx="364" cy="8" r="3"/><circle class="bulb" cx="390" cy="8" r="3"/><rect x="110" y="16" width="300" height="56"/><rect x="118" y="24" width="284" height="40"/>
+      <text x="260" y="52" text-anchor="middle" font-family="Archivo,sans-serif" font-size="25" letter-spacing="4" fill="#2b2a28" stroke="none">PHOTOBOOTH</text>
+      <path d="M150 72v22M370 72v22"/><rect x="50" y="94" width="420" height="440"/><path d="M50 124h420M262 124v410"/>
+      <rect x="80" y="148" width="150" height="110"/><rect x="92" y="164" width="24" height="78" fill="#e0dcd5"/><rect x="126" y="164" width="24" height="78" fill="#e0dcd5"/><rect x="160" y="164" width="24" height="78" fill="#e0dcd5"/><rect x="194" y="164" width="24" height="78" fill="#e0dcd5"/>
+      <rect x="110" y="330" width="36" height="36"/><rect x="110" y="376" width="36" height="84"/>
+      <defs><clipPath id="doorClip"><rect x="290" y="140" width="160" height="300"/></clipPath></defs>
+      <rect x="290" y="140" width="160" height="300" fill="#ebe8e2"/>
+      <g clip-path="url(#doorClip)"><path class="folds" d="M312 128C304 200 320 380 312 452M334 128C326 200 342 380 334 452M356 128C348 200 364 380 356 452M378 128C370 200 386 380 378 452M400 128C392 200 408 380 400 452M422 128C414 200 430 380 422 452M444 128C436 200 452 380 444 452"/></g>
+      <rect x="290" y="140" width="160" height="300"/>
+      <rect x="305" y="262" width="130" height="44" fill="#f4f2ee"/><text x="370" y="291" text-anchor="middle" font-family="Archivo,sans-serif" font-size="22" fill="#2b2a28" stroke="none">enter &#8594;</text>
+      <ellipse cx="260" cy="545" rx="225" ry="7" fill="rgba(43,42,40,.09)" stroke="none"/><path d="M340 480h60M370 480v38M345 520h50"/>
+    </svg>
+    <button class="hot" id="enter" aria-label="Enter the booth"></button>
+  </div>
+  <p class="hint">click the door to enter</p>
+</div>
+</div>
+
+<div id="app" hidden>
+<header class="top"><div class="in"><button class="pill" id="exitBooth">&larr; Back</button><b>Photobooth</b><span class="sp"></span></div></header>
+<div class="bwrap">
+  <div class="bhead">
+    <div><p class="k">The booth</p><h2>Pick a look, then shoot.</h2></div>
+    <div class="seg" role="group" aria-label="Mode"><button class="tab" id="tb-camera" aria-pressed="true">Camera</button><button class="tab" id="tb-upload" aria-pressed="false">Upload photos</button></div>
+  </div>
+  <div class="bgrid">
+    <div class="stage">
+      <div id="tab-camera">
+        <div class="frame">
+          <div class="screen" id="screen">
+            <canvas id="view" width="640" height="480"></canvas>
+            <div id="count" aria-live="assertive"></div>
+            <div id="flash"></div>
+            <div id="rec"><b>●</b> REC <span id="recT">0:00</span></div>
+            <div id="msg">Camera starting...</div>
+            <button class="mini" id="fsBtn" aria-label="Full screen">⛶</button>
+            <div id="fsBar">
+              <button class="chip" id="fsPrev" aria-label="Previous filter">‹</button>
+              <span id="fsName">Clear</span>
+              <button class="chip" id="fsNext" aria-label="Next filter">›</button>
+              <button class="chip" id="fsShoot">Photo</button>
+              <button class="chip" id="fsRec">Video</button>
+              <button class="chip" id="fsExit">Exit</button>
+            </div>
+          </div>
+        </div>
+        <div class="shutter">
+          <button class="pill" id="vid" aria-label="Record video">Video</button>
+          <button class="snap" id="shoot" aria-label="Take photos"></button>
+          <button class="pill" id="flip" aria-label="Flip camera">Flip</button>
+        </div>
+      </div>
+      <div id="tab-upload" hidden>
+        <label class="drop" id="drop"><input type="file" id="file" accept="image/*" multiple hidden><strong>Choose photos</strong> or drop them here</label>
+        <div id="ugrid"><div class="empty">No photos yet. The filter you pick is applied live.</div></div>
+      </div>
+    </div>
+    <div class="photos" id="photosBox">
+      <p class="k">Your photos</p>
+      <div id="out"><div class="empty">Photos and videos you take will appear here.</div></div>
+    </div>
+    <aside class="side">
+      <div class="panel">
+        <p class="g">Filter</p>
+        <div class="chips" id="filters"></div>
+        <p class="g">Strength</p>
+        <div class="str"><input type="range" id="strength" min="0" max="100" value="100" aria-label="Filter strength"><b id="strVal">100%</b></div>
+      </div>
+      <div class="panel" id="camOpts"><div class="og">
+        <div><p class="g">Photos</p><div class="row" id="modes"><button class="chip" data-v="1" aria-pressed="false">1</button><button class="chip" data-v="2" aria-pressed="false">2</button><button class="chip" data-v="4" aria-pressed="true">4</button></div></div>
+        <div><p class="g">Timer</p><div class="row" id="timers"><button class="chip" data-v="3" aria-pressed="true">3s</button><button class="chip" data-v="5" aria-pressed="false">5s</button><button class="chip" data-v="10" aria-pressed="false">10s</button></div></div>
+        <div><p class="g">Shape</p><div class="row" id="orient"><button class="chip" data-v="l" aria-pressed="true">Wide</button><button class="chip" data-v="p" aria-pressed="false">Tall</button></div></div>
+        <div><p class="g">Mirror</p><div class="row" id="tMirror"><button class="chip" data-v="1" aria-pressed="true">On</button><button class="chip" data-v="0" aria-pressed="false">Off</button></div></div>
+        <div><p class="g">Frame</p><div class="row" id="tFrame"><button class="chip" data-v="0" aria-pressed="true">Off</button><button class="chip" data-v="1" aria-pressed="false">On</button></div></div>
+        <div><p class="g">Caption</p><div class="row" id="tCap"><button class="chip" data-v="0" aria-pressed="true">Off</button><button class="chip" data-v="1" aria-pressed="false">On</button></div></div>
+        <div><p class="g">Flash</p><div class="row" id="tFlash"><button class="chip" data-v="0" aria-pressed="false">Off</button><button class="chip" data-v="1" aria-pressed="true">On</button></div></div>
+        <div><p class="g">Strip colour</p><div class="row" id="papers">
+          <button class="sw" style="--c:#f3ecd9" data-v="#f3ecd9" aria-pressed="true" aria-label="Cream"></button>
+          <button class="sw" style="--c:#111" data-v="#111111" aria-pressed="false" aria-label="Black"></button>
+          <button class="sw" style="--c:#f4b6c8" data-v="#f4b6c8" aria-pressed="false" aria-label="Pink"></button>
+          <button class="sw" style="--c:#b8d8e8" data-v="#b8d8e8" aria-pressed="false" aria-label="Blue"></button></div></div>
+      </div></div>
+    </aside>
+  </div>
+</div>
+</div>
+
+<div id="scrapView" hidden>
+<header class="top"><div class="in"><button class="pill" id="scrapBack">&larr; Back</button><b>Scrapbook</b><label class="pill" style="cursor:pointer"><input type="file" id="sfile" accept="image/*" multiple hidden>Add photos</label></div></header>
+<div class="wrap">
+  <div class="shead">
+    <p class="k">Scrapbook</p><h2>Keep your favourites.</h2>
+    <p class="snote">Private photos stay on this device only (clearing browser data removes them).<span class="pubui"> Public photos are shared on the site after they are approved.</span></p>
+    <div class="segs pubui"><button class="chip" id="stMine" aria-pressed="true">Private</button><button class="chip" id="stPub" aria-pressed="false">Public</button></div>
+    <p class="snote" id="smsg" aria-live="polite"></p>
+  </div>
+  <div class="sgrid" id="sgrid"></div>
+</div>
+
+</div>
+
+<div class="dlg" id="visDlg" hidden><div class="dbox" role="dialog" aria-label="Who can see these photos">
+  <h3>Who can see <span id="visCount">these photos</span>?</h3>
+  <button class="opt" id="visPriv"><b>Private</b><span>Saved only on this device. Nobody else sees it.</span></button>
+  <button class="opt" id="visPub"><b>Public</b><span id="visPubNote">Added to the site's scrapbook for everyone, after approval.</span></button>
+  <button class="chip" id="visCancel">Cancel</button>
+</div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ============ FILTERS ============
+   to add a new one just add a line here, the buttons are made automatically.
+   css = the base look, tint = colour overlay, the rest are extras (grain, vignette, dots, lowres, frame) */
+const FILTERS = [
+  { name: "Clear", css: "none" },
+  { name: "Natural Glow", css: "brightness(1.06) contrast(1.06) saturate(1.1) sepia(.08) blur(.3px)", tint: ["rgba(255,200,160,.1)", "soft-light"], vignette: .12 },
+  { name: "Rose Haze", css: "brightness(1.12) contrast(.82) saturate(.85) blur(.5px)", tint: ["rgba(255,190,230,.22)", "soft-light"], dots: .35 },
+  { name: "Golden Chiffon", css: "sepia(.35) saturate(1.35) brightness(1.06) contrast(.95)", tint: ["rgba(255,160,80,.22)", "soft-light"], vignette: .25, grain: .1 },
+  { name: "Vintage Disposable", css: "contrast(1.25) saturate(.8) brightness(1.08) sepia(.15) blur(.4px)", tint: ["rgba(120,160,110,.12)", "overlay"], lowres: .4, grain: .45 },
+  { name: "Gold", css: "sepia(.55) saturate(1.9) brightness(1.1) contrast(1.05) hue-rotate(-6deg)", tint: ["rgba(255,215,0,.22)", "overlay"], frame: "#b3121c" },
+  { name: "Amber Lamp", css: "brightness(.82) contrast(1.15) saturate(.9) sepia(.3) blur(.4px)", tint: ["rgba(255,170,70,.14)", "soft-light"], vignette: .65, grain: .3 },
+  { name: "Velvet Night", css: "brightness(1.12) contrast(1.2) saturate(1.1) hue-rotate(8deg)", tint: ["rgba(130,70,210,.25)", "soft-light"], vignette: .5, grain: .2 },
+  { name: "Monochrome", css: "grayscale(1) contrast(1.15)" },
+  { name: "Noir Film", css: "grayscale(1) contrast(1.6) brightness(.9)" },
+  { name: "Antique", css: "sepia(.85) contrast(1.05) brightness(1.05)" },
+  { name: "Polaroid 70s", css: "sepia(.35) saturate(1.4) contrast(.9) brightness(1.1)", tint: ["rgba(255,170,90,.18)", "multiply"] },
+  { name: "Honey", css: "saturate(1.3) hue-rotate(-10deg) brightness(1.05)" },
+  { name: "Blue Hour", css: "saturate(1.1) hue-rotate(15deg) brightness(1.02)", tint: ["rgba(80,140,255,.12)", "overlay"] },
+  { name: "Milk Fade", css: "contrast(.8) brightness(1.15) saturate(.7)" }
+];
+
+const $ = id => document.getElementById(id);
+let W = 640, H = 480, SW = 1280, SH = 960, portrait = false, mirrorOn = true;
+const view = $("view"), vctx = view.getContext("2d");
+const vid = document.createElement("video"); vid.playsInline = true; vid.muted = true;
+let fi = 0, nShots = 4, paper = "#f3ecd9", secs = 3, flashOn = true, frameOn = false, showCaption = false;
+let shootGen = 0, busy = false, ready = false, stream = null, facing = "user";
+const FILTER_OK = "filter" in CanvasRenderingContext2D.prototype; // iPhone Safari doesn't have ctx.filter, so I redo the filters by hand in pix() below
+
+/* ---- buttons / options (bind() just handles the on-off highlight) ---- */
+const fbox = $("filters");
+FILTERS.forEach((f, i) => {
+  const b = document.createElement("button"); b.className = "chip"; b.textContent = f.name;
+  b.setAttribute("aria-pressed", i === 0); b.onclick = () => setFilter(i); fbox.appendChild(b);
+});
+function setFilter(i) {
+  fi = (i + FILTERS.length) % FILTERS.length;
+  [...fbox.children].forEach((c, j) => c.setAttribute("aria-pressed", j === fi));
+  $("fsName").textContent = FILTERS[fi].name;
+  renderUploads();
+}
+function bind(id, fn) {
+  const g = $(id);
+  g.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    [...g.children].forEach(c => c.setAttribute("aria-pressed", c === b)); fn(b);
+  });
+}
+bind("modes", b => nShots = +b.dataset.v);
+bind("timers", b => secs = +b.dataset.v);
+bind("papers", b => paper = b.dataset.v);
+bind("tFrame", b => frameOn = b.dataset.v === "1");
+bind("tCap", b => showCaption = b.dataset.v === "1");
+bind("tFlash", b => flashOn = b.dataset.v === "1");
+bind("tMirror", b => mirrorOn = b.dataset.v === "1");
+function setOrient(p) {
+  portrait = p; W = p ? 480 : 640; H = p ? 640 : 480; SW = p ? 960 : 1280; SH = p ? 1280 : 960;
+  view.width = W; view.height = H; rc.width = W; rc.height = H;
+  $("screen").style.aspectRatio = p ? "3/4" : "4/3";
+  document.querySelector(".frame").classList.toggle("portrait", p);
+}
+bind("orient", b => setOrient(b.dataset.v === "p"));
+
+/* ---- grain + dots textures, made once at load ---- */
+const LOW = document.createElement("canvas");
+const NOISE = document.createElement("canvas"); NOISE.width = NOISE.height = 128;
+(function () {
+  const c = NOISE.getContext("2d"), d = c.createImageData(128, 128);
+  for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255; d.data[i] = d.data[i+1] = d.data[i+2] = v; d.data[i+3] = 255; }
+  c.putImageData(d, 0, 0);
+})();
+const DOTS = document.createElement("canvas"); DOTS.width = DOTS.height = 4;
+(function () {
+  const c = DOTS.getContext("2d"); c.fillStyle = "#fff"; c.fillRect(0, 0, 4, 4);
+  c.fillStyle = "#555"; c.beginPath(); c.arc(2, 2, 1.3, 0, 7); c.fill();
+})();
+
+/* ---- manual filter maths for iPhone. slow-ish but only runs when ctx.filter is missing ---- */
+function pix(c, w, h, css) {
+  const ops = [...css.matchAll(/([a-z-]+)\(([-\d.]+)(?:deg|px)?\)/g)].map(m => [m[1], +m[2]]).filter(o => o[0] !== "blur");
+  if (!ops.length) return;
+  const d = c.getImageData(0, 0, w, h), a = d.data;
+  for (let i = 0; i < a.length; i += 4) {
+    let r = a[i], g = a[i+1], b = a[i+2];
+    for (const [n, v] of ops) {
+      if (n === "brightness") { r *= v; g *= v; b *= v; }
+      else if (n === "contrast") { r = (r - 128) * v + 128; g = (g - 128) * v + 128; b = (b - 128) * v + 128; }
+      else if (n === "saturate" || n === "grayscale") {
+        const y = .2126 * r + .7152 * g + .0722 * b, t = n === "saturate" ? v : 1 - v;
+        r = y + (r - y) * t; g = y + (g - y) * t; b = y + (b - y) * t;
+      } else if (n === "sepia") {
+        const R = .393*r + .769*g + .189*b, G = .349*r + .686*g + .168*b, B = .272*r + .534*g + .131*b;
+        r += (R - r) * v; g += (G - g) * v; b += (B - b) * v;
+      } else if (n === "hue-rotate") {
+        const q = v * Math.PI / 180, co = Math.cos(q), si = Math.sin(q);
+        const R = r*(.213+co*.787-si*.213) + g*(.715-co*.715-si*.715) + b*(.072-co*.072+si*.928);
+        const G = r*(.213-co*.213+si*.143) + g*(.715+co*.285+si*.140) + b*(.072-co*.072-si*.283);
+        const B = r*(.213-co*.213-si*.787) + g*(.715-co*.715+si*.715) + b*(.072+co*.928+si*.072);
+        r = R; g = G; b = B;
+      }
+    }
+    a[i] = r; a[i+1] = g; a[i+2] = b;
+  }
+  c.putImageData(d, 0, 0);
+}
+
+/* ---- draws one filtered frame. src = the live video OR an uploaded photo. same code for both so filters always match ---- */
+let strength = 1;
+const idv = n => (n === "brightness" || n === "contrast" || n === "saturate") ? 1 : 0;
+const cssCache = {};
+function cssFor(css) {
+  if (strength >= 1 || css === "none") return css;
+  const k = css + "|" + strength;
+  return cssCache[k] || (cssCache[k] = css.replace(/([a-z-]+)\(([-\d.]+)(deg|px)?\)/g, (m, n, v, u) => n + "(" + (idv(n) + (v - idv(n)) * strength).toFixed(3) + (u || "") + ")"));
+}
+function drawSource(ctx, w, h, src, vw, vh, mir) {
+  if (!vw) return;
+  const S = strength, s = Math.max(w / vw, h / vh), dw = vw * s, dh = vh * s, f = FILTERS[fi];
+  const lr = f.lowres ? 1 - (1 - f.lowres) * S : 1, css = cssFor(f.css);
+  let tc = ctx, tw = w, th = h;
+  if (lr < 1) { tw = Math.round(w * lr); th = Math.round(h * lr); LOW.width = tw; LOW.height = th; tc = LOW.getContext("2d"); }
+  const k = tw / w;
+  tc.save();
+  if (FILTER_OK) tc.filter = css;
+  if (mir) { tc.translate(tw, 0); tc.scale(-1, 1); }
+  tc.drawImage(src, (tw - dw * k) / 2, (th - dh * k) / 2, dw * k, dh * k);
+  tc.restore();
+  if (FILTER_OK) tc.filter = "none"; else if (css !== "none") pix(tc, tw, th, css);
+  if (lr < 1) { ctx.imageSmoothingEnabled = true; ctx.drawImage(LOW, 0, 0, w, h); }
+  const sc = Math.max(w, h) / 640;
+  if (f.tint) { ctx.save(); ctx.globalCompositeOperation = f.tint[1]; ctx.globalAlpha = S; ctx.fillStyle = f.tint[0]; ctx.fillRect(0, 0, w, h); ctx.restore(); }
+  if (f.dots) {
+    ctx.save(); ctx.globalCompositeOperation = "multiply"; ctx.globalAlpha = f.dots * S;
+    const p = ctx.createPattern(DOTS, "repeat"); p.setTransform(new DOMMatrix().scale(sc));
+    ctx.fillStyle = p; ctx.fillRect(0, 0, w, h); ctx.restore();
+  }
+  if (f.grain) {
+    ctx.save(); ctx.globalCompositeOperation = "overlay"; ctx.globalAlpha = f.grain * S;
+    ctx.translate(-Math.random() * 128, -Math.random() * 128);
+    const p = ctx.createPattern(NOISE, "repeat"); p.setTransform(new DOMMatrix().scale(sc));
+    ctx.fillStyle = p; ctx.fillRect(0, 0, w + 128, h + 128); ctx.restore();
+  }
+  if (f.vignette) {
+    const g = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * .3, w / 2, h / 2, Math.max(w, h) * .65);
+    g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0," + (f.vignette * S) + ")");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+  }
+  if (f.frame) {
+    const b = w * .035; ctx.save(); ctx.strokeStyle = f.frame; ctx.lineWidth = b * 2; ctx.strokeRect(0, 0, w, h);
+    ctx.strokeStyle = "rgba(255,200,120,.9)"; ctx.lineWidth = 2; ctx.strokeRect(b, b, w - b * 2, h - b * 2); ctx.restore();
+  }
+}
+function drawFrame(ctx, w, h) { drawSource(ctx, w, h, vid, vid.videoWidth, vid.videoHeight, mirrorOn); }
+function loop() { if (ready && !$("app").hidden && !document.hidden) drawFrame(vctx, W, H); requestAnimationFrame(loop); }
+
+/* ---- camera. if the back camera fails it falls back to the front one ---- */
+async function startCam() {
+  ready = false; const msg = $("msg"); msg.style.display = "flex"; msg.textContent = "Camera starting...";
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1920 }, height: { ideal: 1080 }, facingMode: facing }, audio: false });
+    vid.srcObject = stream; await vid.play(); ready = true; msg.style.display = "none";
+  } catch (e) {
+    if (facing !== "user") { facing = "user"; return startCam(); }
+    msg.innerHTML = "Camera not available.<br>Please allow camera access.";
+  }
+}
+$("flip").onclick = () => { facing = facing === "user" ? "environment" : "user"; startCam(); };
+loop();
+
+/* ---- small helpers ---- */
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function countdown(n) {
+  const c = $("count"); c.style.display = "flex";
+  for (let i = n; i > 0; i--) { c.textContent = i; await sleep(900); }
+  c.style.display = "none";
+}
+async function flash() { if (!flashOn) return; const f = $("flash"); f.style.opacity = 1; await sleep(80); f.style.opacity = 0; }
+function snap() {
+  const c = document.createElement("canvas"); c.width = SW; c.height = SH;
+  drawFrame(c.getContext("2d"), SW, SH); return c;
+}
+function setBusy(b) { $("shoot").disabled = b; $("fsShoot").disabled = b; }
+
+/* ---- taking photos + building the strip ----
+   shootGen is how I cancel a shoot if I leave the booth mid-countdown */
+async function takePhotos() {
+  if (!ready || busy) return; busy = true; setBusy(true);
+  const shots = [];
+  const gen = shootGen;
+  for (let i = 0; i < nShots; i++) {
+    await countdown(secs); if (gen !== shootGen) break;
+    await flash(); shots.push(snap()); await sleep(500); if (gen !== shootGen) break;
+  }
+  $("count").style.display = "none"; setBusy(false); busy = false;
+  if (gen === shootGen && shots.length) showStrip(shots);
+}
+function tape(x, px, py) {
+  x.save(); x.translate(px, py); x.rotate(-.5); x.fillStyle = "rgba(190,170,230,.85)"; x.fillRect(-90, -28, 180, 56); x.restore();
+}
+function showStrip(shots) {
+  const pw = portrait ? 840 : 960, ph = portrait ? 1120 : 720, pad = 56, gap = 44, foot = showCaption ? 168 : pad, n = shots.length;
+  const sw = pw + pad * 2, sh = pad + n * ph + (n - 1) * gap + foot;
+  const c = document.createElement("canvas"); c.width = sw; c.height = sh;
+  const x = c.getContext("2d");
+  x.fillStyle = paper; x.fillRect(0, 0, sw, sh);
+  x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high";
+  shots.forEach((s, i) => x.drawImage(s, pad, pad + i * (ph + gap), pw, ph));
+  if (showCaption) {
+    x.fillStyle = paper === "#111111" ? "#f3ecd9" : "#1d1410"; x.textAlign = "center";
+    const cap = "JUSTMISHCHIEF PHOTOBOOTH"; let fs = 60; x.font = "bold " + fs + "px 'Archivo', sans-serif";
+    while (x.measureText(cap).width > sw - pad * 2 && fs > 24) { fs -= 2; x.font = "bold " + fs + "px 'Archivo', sans-serif"; }
+    x.fillText(cap, sw / 2, sh - 88);
+    x.font = "36px 'Archivo', sans-serif"; x.fillText(new Date().toLocaleDateString("en-GB"), sw / 2, sh - 36);
+  }
+  if (frameOn) {
+    x.strokeStyle = "#f2a3b8"; x.lineWidth = 28; x.strokeRect(14, 14, sw - 28, sh - 28);
+    x.strokeStyle = "#fff"; x.lineWidth = 5; x.lineCap = "round"; x.setLineDash([1, 16]); x.strokeRect(14, 14, sw - 28, sh - 28); x.setLineDash([]);
+    tape(x, 70, 40); tape(x, sw - 70, sh - 40);
+    x.fillStyle = "#e8708f"; x.textAlign = "center"; x.font = "34px sans-serif";
+    for (let i = 0; i < n - 1; i++) x.fillText("♥", sw / 2, pad + (i + 1) * ph + i * gap + gap * .78);
+  }
+  c.toBlob(b => addMemory("img", b, "justmishchief-photobooth.png"), "image/png");
+}
+
+/* ---- video recording. records from a hidden canvas (rc) so the filter is baked into the video ---- */
+const rc = document.createElement("canvas"); rc.width = W; rc.height = H;
+let rec = null, chunks = [], recTimer = null, t0 = 0, drawId = null;
+const VID_IDLE = "Video", VID_REC = "Stop";
+function pickMime() {
+  return ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm", "video/mp4"].find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || "";
+}
+function toggleRecord() {
+  if (!ready) return;
+  if (rec) { rec.stop(); return; }
+  const rctx = rc.getContext("2d");
+  const pump = () => { drawFrame(rctx, W, H); drawId = requestAnimationFrame(pump); }; pump();
+  const mime = pickMime();
+  rec = new MediaRecorder(rc.captureStream(30), mime ? { mimeType: mime } : undefined);
+  chunks = [];
+  rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+  rec.onstop = () => {
+    cancelAnimationFrame(drawId); clearInterval(recTimer); $("rec").style.display = "none";
+    const type = rec.mimeType || "video/webm", blob = new Blob(chunks, { type });
+    rec = null; $("vid").innerHTML = VID_IDLE; $("fsRec").textContent = "Video"; setBusy(false);
+    addMemory("video", blob, type.includes("mp4") ? "justmishchief-video.mp4" : "justmishchief-video.webm");
+  };
+  rec.start(); t0 = Date.now(); $("rec").style.display = "block";
+  recTimer = setInterval(() => {
+    const s = Math.floor((Date.now() - t0) / 1000);
+    $("recT").textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  }, 250);
+  $("vid").innerHTML = VID_REC; $("fsRec").textContent = "Stop"; setBusy(true);
+}
+
+/* ---- the 'Your photos' cards under the camera ---- */
+const out = $("out");
+function addMemory(kind, blob, name) {
+  const e = out.querySelector(".empty"); if (e) e.remove();
+  const url = URL.createObjectURL(blob), it = document.createElement("div"); it.className = "item";
+  const m = document.createElement(kind === "img" ? "img" : "video"); m.src = url; m.alt = "Your photo";
+  if (kind === "video") { m.controls = true; m.playsInline = true; }
+  const row = document.createElement("div"); row.className = "row";
+  const dl = document.createElement("button"); dl.className = "chip"; dl.textContent = "Save";
+  dl.onclick = async () => {
+    const file = new File([blob], name, { type: blob.type });
+    if (matchMedia("(pointer:coarse)").matches && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file] }); return; } catch (err) { if (err.name === "AbortError") return; }
+    }
+    const a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  };
+  const del = document.createElement("button"); del.className = "chip"; del.textContent = "Delete";
+  del.onclick = () => { it.remove(); URL.revokeObjectURL(url); if (!out.children.length) out.innerHTML = '<div class="empty">Photos and videos you take will appear here.</div>'; };
+  if (kind === "img") { const ad = document.createElement("button"); ad.className = "chip"; ad.textContent = "Add to scrapbook"; ad.onclick = () => shareStrip(blob); row.append(dl, ad, del); }
+  else row.append(dl, del);
+  it.append(m, row); out.prepend(it);
+  while (out.children.length > 6) out.lastChild.remove();
+  exitFs(); it.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+/* ---- fullscreen. iPhone has no real fullscreen api so the .full css class does the job ---- */
+const screenEl = $("screen");
+function enterFs() { screenEl.classList.add("full"); setFilter(fi); if (screenEl.requestFullscreen) screenEl.requestFullscreen().catch(() => {}); }
+function exitFs() { screenEl.classList.remove("full"); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
+document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) screenEl.classList.remove("full"); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") exitFs(); });
+$("fsBtn").onclick = enterFs; $("fsExit").onclick = exitFs;
+$("fsPrev").onclick = () => setFilter(fi - 1); $("fsNext").onclick = () => setFilter(fi + 1);
+$("fsShoot").onclick = takePhotos; $("fsRec").onclick = toggleRecord;
+$("shoot").onclick = takePhotos; $("vid").onclick = toggleRecord;
+
+/* ---- strength slider, camera/upload tabs, upload tab ---- */
+$("strength").oninput = e => { strength = e.target.value / 100; $("strVal").textContent = e.target.value + "%"; renderUploads(); };
+function showTab(t) {
+  ["camera", "upload"].forEach(n => { $("tab-" + n).hidden = n !== t; $("tb-" + n).setAttribute("aria-pressed", n === t); });
+  $("camOpts").hidden = t === "upload"; $("photosBox").hidden = t === "upload";
+  if (t === "upload") renderUploads();
+}
+$("tb-camera").onclick = () => showTab("camera");
+$("tb-upload").onclick = () => showTab("upload");
+
+async function saveFile(blob, name) {
+  const file = new File([blob], name, { type: blob.type });
+  if (matchMedia("(pointer:coarse)").matches && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === "AbortError") return; }
+  }
+  const u = URL.createObjectURL(blob), a = document.createElement("a");
+  a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+}
+const ups = [], grid = $("ugrid");
+const loadImg = file => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = URL.createObjectURL(file); });
+async function addFiles(files) {
+  for (const f of files) if (f.type.startsWith("image/")) { const im = await loadImg(f); if (im) ups.push(im); }
+  buildUploads();
+}
+$("file").onchange = e => { addFiles(e.target.files); e.target.value = ""; };
+const drop = $("drop");
+["dragenter", "dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave", "drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", e => addFiles(e.dataTransfer.files));
+function renderTo(img, maxSide) {
+  const sc = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+  const c = document.createElement("canvas"); c.width = Math.round(img.naturalWidth * sc); c.height = Math.round(img.naturalHeight * sc);
+  drawSource(c.getContext("2d"), c.width, c.height, img, img.naturalWidth, img.naturalHeight, false); return c;
+}
+function renderUploads() {
+  grid.querySelectorAll("canvas").forEach(c => {
+    const t = renderTo(ups[+c.dataset.i], 520); c.width = t.width; c.height = t.height; c.getContext("2d").drawImage(t, 0, 0);
+  });
+}
+function buildUploads() {
+  grid.innerHTML = "";
+  if (!ups.length) { grid.innerHTML = '<div class="empty">No photos yet. The filter you pick above is applied live.</div>'; return; }
+  ups.forEach((img, i) => {
+    const card = document.createElement("div"); card.className = "item";
+    const c = document.createElement("canvas"); c.dataset.i = i;
+    const row = document.createElement("div"); row.className = "row";
+    const s = document.createElement("button"); s.className = "chip"; s.textContent = "Save";
+    s.onclick = () => renderTo(img, 2400).toBlob(b => saveFile(b, "justmishchief-photo-" + (i + 1) + ".png"), "image/png");
+    const d = document.createElement("button"); d.className = "chip"; d.textContent = "Remove";
+    d.onclick = () => { ups.splice(i, 1); buildUploads(); };
+    row.append(s, d); card.append(c, row); grid.append(card);
+  });
+  renderUploads();
+}
+
+
+
+
+/* ---- scrapbook ----
+   private = saved in this browser only (IndexedDB), public = needs supabase.
+   each saved item: { id, t, kind, blob, strip?, pub? }. strip=true means it came from the booth, those show in the booth window */
+const DB = "indexedDB" in window ? new Promise((res, rej) => {
+  const r = indexedDB.open("mishu-booth", 1);
+  r.onupgradeneeded = () => r.result.createObjectStore("scrap", { keyPath: "id" });
+  r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+}) : Promise.reject(new Error("no idb"));
+DB.catch(() => {});
+async function sdb(mode, fn) {
+  const db = await DB;
+  return new Promise((res, rej) => { const t = db.transaction("scrap", mode), q = fn(t.objectStore("scrap")); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); });
+}
+const scrapAdd = (blob, kind, extra) => { const id = Date.now() * 1000 + Math.floor(Math.random() * 1000); return sdb("readwrite", st => st.put({ id, t: Date.now(), kind, blob, ...(extra || {}) })).then(() => id); };
+let toastT; function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove("on"), 2800); }
+const MINE = "mishu-public-mine";
+const mineGet = () => { try { return JSON.parse(localStorage.getItem(MINE) || "[]"); } catch (e) { return []; } };
+const mineSet = a => { try { localStorage.setItem(MINE, JSON.stringify(a)); } catch (e) {} };
+
+// PUBLIC scrapbook setup (do this later):
+// 1. make a supabase project + run the sql I saved (table + delete_my_photo function)
+// 2. fill url / key below  3. set PUBLIC_ON = true
+// new public photos go in as approved:false, I flip it to true in supabase to show them
+const PUBLIC_ON = false; // false = public stuff hidden everywhere. turn on only after supabase is ready
+document.body.classList.toggle("pub-on", PUBLIC_ON);
+const PUBLIC_CFG = { url: "", key: "", table: "scrapbook" };
+async function pubBackend() {
+  if (!PUBLIC_ON) return null;
+  if (PUBLIC_CFG.url) return "sb";
+  try { if (window.claude && claude.use) { const d = await claude.use("db"); if (d) return d; } } catch (e) {}
+  return null;
+}
+const sbHead = () => ({ apikey: PUBLIC_CFG.key, Authorization: "Bearer " + PUBLIC_CFG.key });
+function toJpeg(blob, maxSide, q) {
+  return new Promise((res, rej) => {
+    const u = URL.createObjectURL(blob), im = new Image();
+    im.onload = () => {
+      const sc = Math.min(1, maxSide / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement("canvas");
+      c.width = Math.round(im.naturalWidth * sc); c.height = Math.round(im.naturalHeight * sc);
+      c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); res(c.toDataURL("image/jpeg", q));
+    };
+    im.onerror = rej; im.src = u;
+  });
+}
+async function pubAdd(blob) {
+  const b = await pubBackend(); if (!b) throw new Error("no backend");
+  let img = await toJpeg(blob, 1000, .8); if (img.length > 200000) img = await toJpeg(blob, 700, .7);
+  const tok = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()), res = { id: null, tok };
+  if (b === "sb") {
+    const r = await fetch(PUBLIC_CFG.url + "/rest/v1/" + PUBLIC_CFG.table, { method: "POST", headers: { ...sbHead(), "Content-Type": "application/json", Prefer: "return=representation" }, body: JSON.stringify({ image: img, approved: false, owner_token: tok }) });
+    if (!r.ok) throw new Error("save failed");
+    try { res.id = (await r.json())[0].id; } catch (e) {}
+  } else {
+    const u = await claude.use("user"), id = u ? await u.id() : null; if (!id) throw new Error("not signed in");
+    const ref = await b.collection("scrapbook/" + id + "/photos").add({ image: img, t: Date.now() });
+    res.id = ref && ref.id || null; res.uid = id;
+  }
+  if (res.id != null) mineSet(mineGet().concat([res]));
+  return res;
+}
+async function pubDelete(id, tok) {
+  const b = await pubBackend(); if (!b) throw new Error("no backend");
+  if (b === "sb") {
+    const r = await fetch(PUBLIC_CFG.url + "/rest/v1/rpc/delete_my_photo", { method: "POST", headers: { ...sbHead(), "Content-Type": "application/json" }, body: JSON.stringify({ photo_id: id, tok }) });
+    if (!r.ok) throw new Error("delete failed");
+  } else {
+    const m = mineGet().find(x => x.id === id), uid = m && m.uid; if (!uid) throw new Error("unknown");
+    await b.collection("scrapbook/" + uid + "/photos").doc(id).delete();
+  }
+  mineSet(mineGet().filter(x => x.id !== id));
+}
+async function unmarkPub(id) {
+  const all = await sdb("readonly", st => st.getAll());
+  for (const it of all) if (it.pub && it.pub.id === id) { delete it.pub; await sdb("readwrite", st => st.put(it)); }
+}
+async function pubList() {
+  const b = await pubBackend(); if (!b) return null;
+  if (b === "sb") {
+    const r = await fetch(PUBLIC_CFG.url + "/rest/v1/" + PUBLIC_CFG.table + "?select=id,created_at,image&approved=eq.true&order=created_at.desc&limit=60", { headers: sbHead() });
+    if (!r.ok) throw new Error("load failed");
+    return (await r.json()).map(x => ({ t: Date.parse(x.created_at) || 0, image: x.image, id: x.id }));
+  }
+  const snap = await b.collection("approved").get();
+  return snap.docs.map(d => { const v = d.data() || {}; return { t: v.t || 0, image: v.image, id: d.id }; });
+}
+
+let scrapTab = "mine", sUrls = [];
+const dateStr = t => new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+function polaroid(i, media, t, btns) {
+  const f = document.createElement("figure"); f.className = "sbk"; f.style.setProperty("--r", [-2, 1.5, -1, 2.5][i % 4] + "deg");
+  const cap = document.createElement("figcaption"); cap.textContent = t ? dateStr(t) : "";
+  const row = document.createElement("div"); row.className = "row"; row.append(...btns);
+  f.append(media, cap, row); return f;
+}
+function chipBtn(text, fn) { const b = document.createElement("button"); b.className = "chip"; b.textContent = text; b.onclick = fn; return b; }
+async function renderScrap() {
+  const g = $("sgrid"); sUrls.forEach(u => URL.revokeObjectURL(u)); sUrls = []; g.innerHTML = "";
+  const msg = text => { g.innerHTML = ""; const d = document.createElement("div"); d.className = "empty"; d.textContent = text; g.append(d); };
+  if (scrapTab === "pub") {
+    let items;
+    try { items = await pubList(); } catch (e) { return msg("Could not load the public scrapbook right now."); }
+    if (items === null) return msg("The public scrapbook is not set up on this site yet.");
+    items = items.filter(x => /^data:image\/jpeg;base64,/.test(x.image || "")).sort((a, b) => b.t - a.t);
+    if (!items.length) return msg("No public photos yet. Be the first to add one.");
+    items.forEach((it, i) => {
+      const m = document.createElement("img"); m.src = it.image; m.alt = "Public scrapbook photo";
+      const btns = [chipBtn("Save", async () => saveFile(await (await fetch(it.image)).blob(), "scrapbook-" + it.t + ".jpg"))], mine = mineGet().find(x => x.id === it.id);
+      if (mine) { const d = chipBtn("Delete", async () => { if (!confirm("Delete this photo from the public scrapbook?")) return; try { await pubDelete(mine.id, mine.tok); await unmarkPub(mine.id); toast("Deleted from public"); renderScrap(); } catch (e) { toast("Could not delete right now"); } }); d.classList.add("danger"); btns.push(d); }
+      g.append(polaroid(i, m, it.t, btns));
+    });
+    return;
+  }
+  let items = [];
+  try { items = await sdb("readonly", st => st.getAll()); } catch (e) { return msg("The private scrapbook is not available in this browser mode (maybe a private window)."); }
+  items.sort((a, b) => b.t - a.t);
+  if (!items.length) return msg("Nothing here yet. Tap Add photos, or add a strip from the booth.");
+  items.forEach((it, i) => {
+    const u = URL.createObjectURL(it.blob); sUrls.push(u);
+    const m = document.createElement(it.kind === "video" ? "video" : "img"); m.src = u;
+    if (it.kind === "video") { m.controls = true; m.playsInline = true; } else m.alt = "Scrapbook photo";
+    const ext = (it.blob.type.split("/")[1] || "png").split(";")[0].replace("jpeg", "jpg");
+    const del = chipBtn("Delete", async () => {
+      if (!confirm(it.pub ? "Delete this photo? It will also be removed from the public scrapbook." : "Delete this photo?")) return;
+      if (it.pub) { try { await pubDelete(it.pub.id, it.pub.tok); } catch (e) { return toast("Could not delete the public copy right now"); } }
+      await sdb("readwrite", st => st.delete(it.id)); toast("Deleted"); renderScrap(); renderSlots();
+    }); del.classList.add("danger");
+    const fig = polaroid(i, m, it.t, [chipBtn("Save", () => saveFile(it.blob, "scrapbook-" + it.t + "." + ext)), del]);
+    if (it.pub) fig.querySelector("figcaption").textContent += " \u00b7 public";
+    g.append(fig);
+  });
+}
+function setSegs() { $("stMine").setAttribute("aria-pressed", scrapTab === "mine"); $("stPub").setAttribute("aria-pressed", scrapTab === "pub"); }
+$("stMine").onclick = () => { scrapTab = "mine"; setSegs(); renderScrap(); };
+$("stPub").onclick = () => { scrapTab = "pub"; setSegs(); renderScrap(); };
+
+let pending = [], pendingStrip = false;
+const say = t => { $("smsg").textContent = t; };
+async function openVis() {
+  if (!pending.length) return;
+  if (!PUBLIC_ON) return $("visPriv").onclick();
+  $("visCount").textContent = pending.length > 1 ? pending.length + " photos" : (pendingStrip ? "this strip" : "this photo");
+  const b = await pubBackend(); $("visPub").disabled = !b;
+  $("visPubNote").textContent = b ? "Added to the site's scrapbook for everyone, after approval." : "Not set up on this site yet.";
+  $("visDlg").hidden = false;
+}
+$("sfile").onchange = e => { pending = [...e.target.files].filter(f => f.type.startsWith("image/")); pendingStrip = false; e.target.value = ""; openVis(); };
+function shareStrip(blob) { pending = [blob]; pendingStrip = true; openVis(); }
+$("visCancel").onclick = () => { $("visDlg").hidden = true; pending = []; };
+$("visPriv").onclick = async () => {
+  $("visDlg").hidden = true; const n = pending.length;
+  try { for (const f of pending) await scrapAdd(f, "img", { strip: pendingStrip }); say(""); toast(n > 1 ? "Added to private scrapbook" : "Added to your private scrapbook"); }
+  catch (e) { toast("Private scrapbook not available in this browser mode"); }
+  pending = []; scrapTab = "mine"; setSegs(); if (!sview.hidden) renderScrap(); renderSlots();
+};
+$("visPub").onclick = async () => {
+  $("visDlg").hidden = true;
+  try {
+    for (const f of pending) { const r = await pubAdd(f); await scrapAdd(f, "img", { strip: pendingStrip, pub: r.id != null ? r : undefined }).catch(() => {}); }
+    say("Sent. Public photos appear after they are approved."); toast("Shared publicly. It shows up after approval");
+  } catch (e) { toast("Could not send to the public scrapbook right now"); }
+  pending = []; if (!sview.hidden) renderScrap(); renderSlots();
+};
+
+/* ---- the 4 slots in the booth drawing show my latest 4 strips (positions match the svg rects) ---- */
+let slotUrls = [];
+async function renderSlots() {
+  const art = $("art"); art.querySelectorAll(".slot").forEach(e => e.remove()); slotUrls.forEach(u => URL.revokeObjectURL(u)); slotUrls = [];
+  let items = []; try { items = await sdb("readonly", st => st.getAll()); } catch (e) { return; }
+  items = items.filter(x => x.strip && x.kind === "img").sort((a, b) => b.t - a.t).slice(0, 4);
+  items.forEach((it, i) => {
+    const u = URL.createObjectURL(it.blob); slotUrls.push(u);
+    const d = document.createElement("div"); d.className = "slot";
+    d.style.cssText = "left:" + ([92, 126, 160, 194][i] / 520 * 100) + "%;top:" + (164 / 560 * 100) + "%;width:" + (24 / 520 * 100) + "%;height:" + (78 / 560 * 100) + "%;background-image:url(" + u + ")";
+    art.append(d);
+  });
+}
+/* ---- switching between landing / booth / scrapbook (showView) + the info tabs ---- */
+const landing = $("landing"), app = $("app"), art = $("art"), sview = $("scrapView");
+let scrapFrom = "landing";
+function showView(v) { landing.hidden = v !== "landing"; app.hidden = v !== "app"; sview.hidden = v !== "scrap"; scrollTo(0, 0); }
+function stopCam() { shootGen++; exitFs(); if (rec) rec.stop(); if (stream) stream.getTracks().forEach(t => t.stop()); ready = false; }
+function openScrap() { scrapFrom = "landing"; showView("scrap"); renderScrap(); }
+$("openScrap").onclick = openScrap;
+{ const w = document.createElement("button"); w.className = "winhot"; w.setAttribute("aria-label", "Open scrapbook"); w.onclick = openScrap; $("art").append(w); }
+renderSlots();
+$("scrapBack").onclick = () => showView("landing");
+
+const itabs = document.querySelectorAll(".itab[data-p]"), ip = $("ipanel");
+itabs.forEach(b => b.onclick = () => {
+  const wasOpen = b.getAttribute("aria-expanded") === "true";
+  itabs.forEach(x => x.setAttribute("aria-expanded", "false"));
+  ip.querySelectorAll("[data-panel]").forEach(p => p.hidden = true);
+  if (wasOpen) { ip.hidden = true; return; }
+  b.setAttribute("aria-expanded", "true"); ip.hidden = false;
+  ip.querySelector('[data-panel="' + b.dataset.p + '"]').hidden = false;
+});
+
+$("enter").onclick = () => {
+  const r = $("enter").getBoundingClientRect(), a = art.getBoundingClientRect();
+  art.style.transformOrigin = (r.left + r.width / 2 - a.left) + "px " + (r.top + r.height / 2 - a.top) + "px";
+  landing.classList.add("opening");
+  setTimeout(() => {
+    landing.classList.remove("opening"); showView("app"); app.classList.add("in"); startCam();
+  }, matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 650);
+};
+$("exitBooth").onclick = () => { stopCam(); app.classList.remove("in"); showView("landing"); };
+
+/* ---- install app (PWA) ----
+   needs sw.js + manifest.webmanifest + icons in the same folder, and https.
+   chrome/edge/android give a real install popup (beforeinstallprompt), iphone doesn't so I show steps instead */
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+}
+let installEv = null;
+const installed = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+function installHelp() {
+  const ua = navigator.userAgent, ios = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const android = /android/i.test(ua), edge = /edg\//i.test(ua), firefox = /firefox|fxios/i.test(ua);
+  const st = $("installStatus"), ol = $("installHelp"), btn = $("installNow");
+  let steps;
+  if (installed()) { st.textContent = "Already installed. You are using the app right now."; btn.hidden = true; ol.innerHTML = ""; return; }
+  if (installEv) { st.textContent = "Tap the button above and confirm. That is all."; ol.innerHTML = ""; return; }
+  if (ios) { st.textContent = "On iPhone and iPad, install from Safari:"; steps = ["Open this page in Safari.", "Tap the Share button.", "Tap Add to Home Screen, then Add."]; }
+  else if (firefox) { st.textContent = "This browser cannot install web apps."; steps = ["Open this page in Chrome or Edge, then tap Install app."]; }
+  else if (android) { st.textContent = "If the button does nothing, use the browser menu:"; steps = ["Tap the three dots at the top right.", "Tap Install app or Add to Home screen.", "Confirm."]; }
+  else if (edge) { st.textContent = "If the button does nothing, use the browser menu:"; steps = ["Click the three dots at the top right.", "Choose Apps, then Install this site as an app.", "Click Install."]; }
+  else { st.textContent = "If the button does nothing, use the install icon in the address bar:"; steps = ["Click the install icon at the right end of the address bar.", "Or open the three-dot menu and choose Install justmishchief photobooth.", "Click Install."]; }
+  ol.innerHTML = steps.map(t => "<li>" + t + "</li>").join("");
+}
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEv = e; installHelp(); });
+addEventListener("appinstalled", () => { installEv = null; toast("Installed. Open it from your home screen or Start menu."); installHelp(); });
+$("installNow").onclick = async () => {
+  if (installEv) { installEv.prompt(); const r = await installEv.userChoice; installEv = null; if (r.outcome !== "accepted") installHelp(); }
+  else installHelp();
+};
+installHelp();
+if (installed()) $("installTab").hidden = true;
+</script>
+</body>
+</html>

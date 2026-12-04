@@ -92,6 +92,8 @@ details p{padding:0 0 10px;color:var(--mut)}
 /* ============ booth page (camera + side options) ============ */
 /* layout uses grid areas: stage / photos / side. on phones the order becomes stage, side, photos. don't mess with this without testing mobile */
 .bwrap{max-width:1120px;margin:0 auto;padding:28px 20px 56px}
+.pill,.tab{white-space:nowrap}
+@media(max-width:360px){.tab{padding:8px 10px;font-size:13.5px}.pill{padding:8px 12px}.top .in{gap:8px}}
 @media(max-width:560px){.bwrap{padding:20px 14px 44px}.wrap{padding:0 14px}.top .in{padding:10px 14px}.bhead{margin-bottom:16px}.seg{width:100%}.seg .tab{flex:1}}
 .sp{display:block;width:1px;height:1px}
 .bhead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:22px;min-height:84px}
@@ -229,6 +231,27 @@ h2{letter-spacing:-.03em}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 .chip.danger:hover{border-color:#b3121c;color:#b3121c}
 body:not(.pub-on) .pubui{display:none!important}body.pub-on .privonly{display:none!important}
+/* ============ side panels v2: filter thumbnails + settings list ============
+   (flatter on purpose: one border, no pill spam. filters are plain text buttons, settings are rows with switches) */
+.panel{border-radius:16px;box-shadow:none;background:var(--surf);padding:16px 16px 6px}
+.panel .g{margin:18px 0 10px}.panel .g:first-child{margin-top:0}
+.fgrid{display:flex;flex-wrap:wrap;gap:7px}
+.fchip{border:1px solid var(--line);background:rgba(255,255,255,.35);border-radius:8px;padding:6px 11px;min-height:32px;font-size:13px;font-weight:500;color:var(--tx);white-space:nowrap;transition:background .15s,color .15s,border-color .15s}
+.fchip:hover:not([aria-pressed="true"]){border-color:rgba(43,42,40,.45);background:rgba(255,255,255,.7)}
+.fchip[aria-pressed="true"]{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+.str{margin-top:2px;padding-bottom:10px}
+.orow,.swrow{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:11px 0;border:0;border-top:1px solid var(--line);background:none;text-align:left}
+.panel .g+.orow{border-top:0;padding-top:2px}
+.olab{font-family:"Space Mono",monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.segc{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:rgba(255,255,255,.4)}
+.segc button{border:0;background:none;padding:6px 14px;min-height:32px;font-size:13px;font-weight:600;color:var(--mut);transition:background .15s,color .15s}
+.segc button+button{border-left:1px solid var(--line)}
+.segc button:hover:not([aria-pressed="true"]){color:var(--tx)}
+.segc button[aria-pressed="true"]{background:var(--acc);color:var(--onacc)}
+.trk{position:relative;flex:none;width:40px;height:24px;border-radius:999px;background:var(--surf2);border:1px solid var(--line);transition:background .2s,border-color .2s}
+.trk::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(43,42,40,.3);transition:transform .2s}
+.swrow[aria-checked="true"] .trk{background:var(--acc);border-color:var(--acc)}
+.swrow[aria-checked="true"] .trk::after{transform:translateX(16px)}
 </style>
 </head>
 <body>
@@ -333,24 +356,25 @@ body:not(.pub-on) .pubui{display:none!important}body.pub-on .privonly{display:no
     <aside class="side">
       <div class="panel">
         <p class="g">Filter</p>
-        <div class="chips" id="filters"></div>
+        <div class="fgrid" id="filters"></div>
         <p class="g">Strength</p>
         <div class="str"><input type="range" id="strength" min="0" max="100" value="100" aria-label="Filter strength"><b id="strVal">100%</b></div>
       </div>
-      <div class="panel" id="camOpts"><div class="og">
-        <div><p class="g">Photos</p><div class="row" id="modes"><button class="chip" data-v="1" aria-pressed="false">1</button><button class="chip" data-v="2" aria-pressed="false">2</button><button class="chip" data-v="4" aria-pressed="true">4</button></div></div>
-        <div><p class="g">Timer</p><div class="row" id="timers"><button class="chip" data-v="3" aria-pressed="true">3s</button><button class="chip" data-v="5" aria-pressed="false">5s</button><button class="chip" data-v="10" aria-pressed="false">10s</button></div></div>
-        <div><p class="g">Shape</p><div class="row" id="orient"><button class="chip" data-v="l" aria-pressed="true">Wide</button><button class="chip" data-v="p" aria-pressed="false">Tall</button></div></div>
-        <div><p class="g">Mirror</p><div class="row" id="tMirror"><button class="chip" data-v="1" aria-pressed="true">On</button><button class="chip" data-v="0" aria-pressed="false">Off</button></div></div>
-        <div><p class="g">Frame</p><div class="row" id="tFrame"><button class="chip" data-v="0" aria-pressed="true">Off</button><button class="chip" data-v="1" aria-pressed="false">On</button></div></div>
-        <div><p class="g">Caption</p><div class="row" id="tCap"><button class="chip" data-v="0" aria-pressed="true">Off</button><button class="chip" data-v="1" aria-pressed="false">On</button></div></div>
-        <div><p class="g">Flash</p><div class="row" id="tFlash"><button class="chip" data-v="0" aria-pressed="false">Off</button><button class="chip" data-v="1" aria-pressed="true">On</button></div></div>
-        <div><p class="g">Strip colour</p><div class="row" id="papers">
+      <div class="panel" id="camOpts">
+        <p class="g">Settings</p>
+        <div class="orow"><span class="olab">Photos</span><div class="segc" id="modes"><button data-v="1" aria-pressed="false">1</button><button data-v="2" aria-pressed="false">2</button><button data-v="4" aria-pressed="true">4</button></div></div>
+        <div class="orow"><span class="olab">Timer</span><div class="segc" id="timers"><button data-v="3" aria-pressed="true">3s</button><button data-v="5" aria-pressed="false">5s</button><button data-v="10" aria-pressed="false">10s</button></div></div>
+        <div class="orow"><span class="olab">Shape</span><div class="segc" id="orient"><button data-v="l" aria-pressed="true">Wide</button><button data-v="p" aria-pressed="false">Tall</button></div></div>
+        <div class="orow"><span class="olab">Strip colour</span><div class="row" id="papers">
           <button class="sw" style="--c:#f3ecd9" data-v="#f3ecd9" aria-pressed="true" aria-label="Cream"></button>
           <button class="sw" style="--c:#111" data-v="#111111" aria-pressed="false" aria-label="Black"></button>
           <button class="sw" style="--c:#f4b6c8" data-v="#f4b6c8" aria-pressed="false" aria-label="Pink"></button>
           <button class="sw" style="--c:#b8d8e8" data-v="#b8d8e8" aria-pressed="false" aria-label="Blue"></button></div></div>
-      </div></div>
+        <button class="swrow" id="tMirror" role="switch" aria-checked="true"><span class="olab">Mirror</span><span class="trk"></span></button>
+        <button class="swrow" id="tFrame" role="switch" aria-checked="false"><span class="olab">Frame</span><span class="trk"></span></button>
+        <button class="swrow" id="tCap" role="switch" aria-checked="false"><span class="olab">Caption</span><span class="trk"></span></button>
+        <button class="swrow" id="tFlash" role="switch" aria-checked="true"><span class="olab">Flash</span><span class="trk"></span></button>
+      </div>
     </aside>
   </div>
 </div>
@@ -390,14 +414,19 @@ const FILTERS = [
   { name: "Vintage Disposable", css: "contrast(1.25) saturate(.8) brightness(1.08) sepia(.15) blur(.4px)", tint: ["rgba(120,160,110,.12)", "overlay"], lowres: .4, grain: .45 },
   { name: "Gold", css: "sepia(.55) saturate(1.9) brightness(1.1) contrast(1.05) hue-rotate(-6deg)", tint: ["rgba(255,215,0,.22)", "overlay"], frame: "#b3121c" },
   { name: "Amber Lamp", css: "brightness(.82) contrast(1.15) saturate(.9) sepia(.3) blur(.4px)", tint: ["rgba(255,170,70,.14)", "soft-light"], vignette: .65, grain: .3 },
-  { name: "Velvet Night", css: "brightness(1.12) contrast(1.2) saturate(1.1) hue-rotate(8deg)", tint: ["rgba(130,70,210,.25)", "soft-light"], vignette: .5, grain: .2 },
   { name: "Monochrome", css: "grayscale(1) contrast(1.15)" },
   { name: "Noir Film", css: "grayscale(1) contrast(1.6) brightness(.9)" },
   { name: "Antique", css: "sepia(.85) contrast(1.05) brightness(1.05)" },
   { name: "Polaroid 70s", css: "sepia(.35) saturate(1.4) contrast(.9) brightness(1.1)", tint: ["rgba(255,170,90,.18)", "multiply"] },
-  { name: "Honey", css: "saturate(1.3) hue-rotate(-10deg) brightness(1.05)" },
-  { name: "Blue Hour", css: "saturate(1.1) hue-rotate(15deg) brightness(1.02)", tint: ["rgba(80,140,255,.12)", "overlay"] },
-  { name: "Milk Fade", css: "contrast(.8) brightness(1.15) saturate(.7)" }
+  { name: "Teal Cinema", css: "contrast(1.2) saturate(.7) brightness(.8) hue-rotate(40deg) blur(2.2px)", tint: ["rgba(35,115,150,.62)", "soft-light"], bloom: .4, leak: [90, 150, 230, .4, "left"], fade: "rgb(14,28,32)", vignette: .6, grain: .2 },
+  { name: "Ember", css: "sepia(.55) saturate(1.6) brightness(.7) contrast(1.45) hue-rotate(-12deg) blur(.5px)", tint: ["rgba(255,90,20,.26)", "overlay"], bloom: .35, leak: [255, 90, 20, .22, "right"], fade: "rgb(40,18,8)", vignette: .75, grain: .3 },
+  { name: "Olive Haze", css: "sepia(.45) saturate(1.35) brightness(1) contrast(1.08) hue-rotate(10deg) blur(.8px)", tint: ["rgba(255,190,70,.2)", "soft-light"], bloom: .3, bloomSize: 5, fade: "rgb(30,26,10)", vignette: .35, grain: .12 },
+  { name: "Crimson Flash", css: "saturate(1.2) contrast(1.35) brightness(.95) hue-rotate(-14deg)", tint: ["rgba(255,0,40,.5)", "overlay"], bloom: .3, vignette: .45, grain: .15 },
+  { name: "Old Gallery", css: "sepia(.25) saturate(.8) contrast(.88) brightness(1.05)", tint: ["rgba(220,170,130,.15)", "soft-light"], lowres: .65, grain: .25, fade: "rgb(70,60,50)", vignette: .2 },
+  { name: "Old Booth", css: "grayscale(1) sepia(.28) contrast(1.2) brightness(.95) blur(.4px)", bloom: .2, fade: "rgb(26,23,20)", vignette: .6, grain: .35, dust: .55 },
+  { name: "Cream Veil", css: "brightness(.98) contrast(.95) saturate(1.1) sepia(.25) blur(1.2px)", tint: ["rgba(235,200,160,.3)", "soft-light"], bloom: .45, bloomSize: 5, fade: "rgb(46,36,30)", vignette: .35, grain: .08 },
+  { name: "Late Night Flash", css: "contrast(1.4) saturate(.95) brightness(.8) hue-rotate(-6deg)", tint: ["rgba(150,30,50,.28)", "overlay"], lowres: .5, grain: .4, bloom: .25, fade: "rgb(26,10,10)", vignette: .65 },
+  { name: "Olive Gold", css: "sepia(.8) saturate(1.35) brightness(.8) contrast(1.3) hue-rotate(-2deg) blur(.6px)", tint: ["rgba(190,140,30,.4)", "overlay"], bloom: .6, bloomSize: 5, fade: "rgb(30,20,8)", vignette: .6, grain: .15 }
 ];
 
 const $ = id => document.getElementById(id);
@@ -411,7 +440,7 @@ const FILTER_OK = "filter" in CanvasRenderingContext2D.prototype; // iPhone Safa
 /* ---- buttons / options (bind() just handles the on-off highlight) ---- */
 const fbox = $("filters");
 FILTERS.forEach((f, i) => {
-  const b = document.createElement("button"); b.className = "chip"; b.textContent = f.name;
+  const b = document.createElement("button"); b.className = "fchip"; b.textContent = f.name;
   b.setAttribute("aria-pressed", i === 0); b.onclick = () => setFilter(i); fbox.appendChild(b);
 });
 function setFilter(i) {
@@ -430,10 +459,12 @@ function bind(id, fn) {
 bind("modes", b => nShots = +b.dataset.v);
 bind("timers", b => secs = +b.dataset.v);
 bind("papers", b => paper = b.dataset.v);
-bind("tFrame", b => frameOn = b.dataset.v === "1");
-bind("tCap", b => showCaption = b.dataset.v === "1");
-bind("tFlash", b => flashOn = b.dataset.v === "1");
-bind("tMirror", b => mirrorOn = b.dataset.v === "1");
+/* on/off switches (the 4 rows with the little slider). initial state = what's in the html aria-checked */
+function toggle(id, fn) { const b = $(id); b.onclick = () => { const v = b.getAttribute("aria-checked") !== "true"; b.setAttribute("aria-checked", v); fn(v); }; }
+toggle("tFrame", v => frameOn = v);
+toggle("tCap", v => showCaption = v);
+toggle("tFlash", v => flashOn = v);
+toggle("tMirror", v => mirrorOn = v);
 function setOrient(p) {
   portrait = p; W = p ? 480 : 640; H = p ? 640 : 480; SW = p ? 960 : 1280; SH = p ? 1280 : 960;
   view.width = W; view.height = H; rc.width = W; rc.height = H;
@@ -455,6 +486,33 @@ const DOTS = document.createElement("canvas"); DOTS.width = DOTS.height = 4;
   const c = DOTS.getContext("2d"); c.fillStyle = "#fff"; c.fillRect(0, 0, 4, 4);
   c.fillStyle = "#555"; c.beginPath(); c.arc(2, 2, 1.3, 0, 7); c.fill();
 })();
+
+/* ---- extra film effects (bloom / lifted blacks / light leak / dust) ---- */
+const BL = document.createElement("canvas");
+function lift(ctx, w, h, col, S) { ctx.save(); ctx.globalCompositeOperation = "lighten"; ctx.globalAlpha = S; ctx.fillStyle = col; ctx.fillRect(0, 0, w, h); ctx.restore(); }
+function bloomPass(ctx, w, h, amt, size) {
+  const d = size || 6, bw = Math.max(8, Math.round(w / d)), bh = Math.max(8, Math.round(h / d)), b = (BL.width = bw, BL.height = bh, BL.getContext("2d"));
+  if (FILTER_OK) b.filter = "brightness(1.2) contrast(1.6) blur(1px)";
+  b.imageSmoothingEnabled = true; b.drawImage(ctx.canvas, 0, 0, bw, bh);
+  if (FILTER_OK) b.filter = "none";
+  ctx.save(); ctx.globalCompositeOperation = "screen"; ctx.globalAlpha = Math.min(1, amt); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high"; ctx.drawImage(BL, 0, 0, w, h); ctx.restore();
+}
+function leakPass(ctx, w, h, L, S) {
+  const side = L[4], c = "rgba(" + L[0] + "," + L[1] + "," + L[2] + ",";
+  const g = side === "right" ? ctx.createLinearGradient(w, 0, w * .5, 0) : side === "left" ? ctx.createLinearGradient(0, 0, w * .5, 0) : side === "top" ? ctx.createLinearGradient(0, 0, 0, h * .5) : ctx.createLinearGradient(0, h, 0, h * .5);
+  g.addColorStop(0, c + L[3] + ")"); g.addColorStop(1, c + "0)");
+  ctx.save(); ctx.globalCompositeOperation = "screen"; ctx.globalAlpha = S; ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); ctx.restore();
+}
+const DUST = (() => { let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; return Array.from({ length: 90 }, () => [r(), r(), r(), r()]); })();
+function dustPass(ctx, w, h, amt) {
+  const sc = Math.max(w, h) / 640; ctx.save(); ctx.globalCompositeOperation = "screen"; ctx.fillStyle = "#fff";
+  DUST.forEach(([x, y, a, b], i) => {
+    ctx.globalAlpha = Math.min(1, amt * (.3 + b * .7));
+    if (i % 7 === 0) ctx.fillRect(x * w, y * h * .6, Math.max(1, .7 * sc), h * (.1 + a * .3));
+    else { ctx.beginPath(); ctx.arc(x * w, y * h, (.5 + a * 1.5) * sc, 0, 7); ctx.fill(); }
+  });
+  ctx.restore();
+}
 
 /* ---- manual filter maths for iPhone. slow-ish but only runs when ctx.filter is missing ---- */
 function pix(c, w, h, css) {
@@ -497,7 +555,7 @@ function cssFor(css) {
 function drawSource(ctx, w, h, src, vw, vh, mir) {
   if (!vw) return;
   const S = strength, s = Math.max(w / vw, h / vh), dw = vw * s, dh = vh * s, f = FILTERS[fi];
-  const lr = f.lowres ? 1 - (1 - f.lowres) * S : 1, css = cssFor(f.css);
+  const lr = f.lowres ? 1 - (1 - f.lowres) * S : 1, css = cssFor(f.css).replace(/blur\(([\d.]+)px\)/g, (m, v) => "blur(" + (v * Math.max(w, h) / 640).toFixed(2) + "px)");
   let tc = ctx, tw = w, th = h;
   if (lr < 1) { tw = Math.round(w * lr); th = Math.round(h * lr); LOW.width = tw; LOW.height = th; tc = LOW.getContext("2d"); }
   const k = tw / w;
@@ -521,6 +579,9 @@ function drawSource(ctx, w, h, src, vw, vh, mir) {
     const p = ctx.createPattern(NOISE, "repeat"); p.setTransform(new DOMMatrix().scale(sc));
     ctx.fillStyle = p; ctx.fillRect(0, 0, w + 128, h + 128); ctx.restore();
   }
+  if (f.fade) lift(ctx, w, h, f.fade, S);
+  if (f.bloom) bloomPass(ctx, w, h, f.bloom * S, f.bloomSize);
+  if (f.leak) leakPass(ctx, w, h, f.leak, S);
   if (f.vignette) {
     const g = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * .3, w / 2, h / 2, Math.max(w, h) * .65);
     g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0," + (f.vignette * S) + ")");
@@ -530,6 +591,7 @@ function drawSource(ctx, w, h, src, vw, vh, mir) {
     const b = w * .035; ctx.save(); ctx.strokeStyle = f.frame; ctx.lineWidth = b * 2; ctx.strokeRect(0, 0, w, h);
     ctx.strokeStyle = "rgba(255,200,120,.9)"; ctx.lineWidth = 2; ctx.strokeRect(b, b, w - b * 2, h - b * 2); ctx.restore();
   }
+  if (f.dust) dustPass(ctx, w, h, f.dust * S);
 }
 function drawFrame(ctx, w, h) { drawSource(ctx, w, h, vid, vid.videoWidth, vid.videoHeight, mirrorOn); }
 function loop() { if (ready && !$("app").hidden && !document.hidden) drawFrame(vctx, W, H); requestAnimationFrame(loop); }
@@ -934,6 +996,7 @@ $("enter").onclick = () => {
   }, matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 650);
 };
 $("exitBooth").onclick = () => { stopCam(); app.classList.remove("in"); showView("landing"); };
+
 /* ---- install app (PWA) ----
    needs sw.js + manifest.webmanifest + icons in the same folder, and https.
    chrome/edge/android give a real install popup (beforeinstallprompt), iphone doesn't so I show steps instead */

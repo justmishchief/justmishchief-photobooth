@@ -266,9 +266,9 @@ body:not(.pub-on) .pubui{display:none!important}body.pub-on .privonly{display:no
   </div>
   <div class="ipanel" id="ipanel" hidden>
     <div data-panel="scrap" hidden>
-      <div class="privonly"><p>Keep your favourite photos and strips in the scrapbook. They are saved only on your device, so nobody else can see them.</p><p style="margin-top:12px">Private photos are lost if you clear your browser data.</p></div><div class="pubui"><p>Keep your favourite photos in the scrapbook. When you add photos you choose who can see them:</p>
+      <div class="privonly"><p>Keep your favourite photos, videos and strips in the scrapbook. They are saved only on your device, so nobody else can see them.</p><p style="margin-top:12px">Private photos and videos are lost if you clear your browser data.</p></div><div class="pubui"><p>Keep your favourite photos in the scrapbook. When you add photos you choose who can see them:</p>
       <ul><li><b>Private</b>: saved only on your device. Nobody else can see them.</li><li><b>Public</b>: added to the site's scrapbook for everyone to see. Public photos are checked before they appear.</li></ul>
-      <p style="margin-top:12px">Videos can only be private. Private photos are lost if you clear your browser data.</p></div>
+      <p style="margin-top:12px">Videos can only be private. Private photos and videos are lost if you clear your browser data.</p></div>
       <button class="btn" id="openScrap">Open scrapbook</button>
     </div>
     <div data-panel="install" hidden>
@@ -283,9 +283,9 @@ body:not(.pub-on) .pubui{display:none!important}body.pub-on .privonly{display:no
     </div>
     <div data-panel="faq" hidden>
       <details><summary>How does it work?</summary><ul><li>1. Open the booth.</li><li>2. Pick a filter, then shoot or upload.</li><li>3. Save your strip, or keep it in the scrapbook.</li></ul></details>
-      <details><summary>What can I do here?</summary><ul><li>Photo strips of 1, 2 or 4</li><li>Upload photos and add a filter</li><li>Record video</li><li>Frame, caption, mirror, portrait</li><li>Keep your favourites in a scrapbook</li></ul></details>
+      <details><summary>What can I do here?</summary><ul><li>Photo strips of 1, 2 or 4</li><li>Upload photos or videos and add a filter</li><li>Record video</li><li>Frame, caption, mirror, portrait</li><li>Keep your favourite photos and videos in a scrapbook</li></ul></details>
       <details><summary>Is it free?</summary><p>Yes. No sign-up, no watermark.</p></details>
-      <details><summary>Are photos uploaded anywhere?</summary><p>No. Photos you take stay in your browser. <span class="privonly">Scrapbook photos stay on your device.</span><span class="pubui">Private scrapbook photos stay on your device, public ones are shared on the site.</span></p></details>
+      <details><summary>Are photos uploaded anywhere?</summary><p>No. Photos you take stay in your browser. <span class="privonly">Scrapbook photos and videos stay on your device.</span><span class="pubui">Private scrapbook photos and videos stay on your device, public photos are shared on the site.</span></p></details>
       <details><summary>Works on phones?</summary><p>Yes, with front and back camera and portrait mode.</p></details>
       <details><summary>Camera not starting?</summary><p>Allow camera access. It needs a secure (https) page, and no other app using the camera.</p></details>
     </div>
@@ -315,7 +315,7 @@ body:not(.pub-on) .pubui{display:none!important}body.pub-on .privonly{display:no
 <div class="bwrap">
   <div class="bhead">
     <div><p class="k">The booth</p><h2>Pick a look, then shoot.</h2></div>
-    <div class="seg" role="group" aria-label="Mode"><button class="tab" id="tb-camera" aria-pressed="true">Camera</button><button class="tab" id="tb-upload" aria-pressed="false">Upload photos</button></div>
+    <div class="seg" role="group" aria-label="Mode"><button class="tab" id="tb-camera" aria-pressed="true">Camera</button><button class="tab" id="tb-upload" aria-pressed="false">Upload</button></div>
   </div>
   <div class="bgrid">
     <div class="stage">
@@ -345,8 +345,8 @@ body:not(.pub-on) .pubui{display:none!important}body.pub-on .privonly{display:no
         </div>
       </div>
       <div id="tab-upload" hidden>
-        <label class="drop" id="drop"><input type="file" id="file" accept="image/*" multiple hidden><strong>Choose photos</strong> or drop them here</label>
-        <div id="ugrid"><div class="empty">No photos yet. The filter you pick is applied live.</div></div>
+        <label class="drop" id="drop"><input type="file" id="file" accept="image/*,video/*" multiple hidden><strong>Choose photos or videos</strong> or drop them here</label>
+        <div id="ugrid"><div class="empty">No photos or videos yet. The filter you pick is applied live.</div></div>
       </div>
     </div>
     <div class="photos" id="photosBox">
@@ -381,11 +381,11 @@ body:not(.pub-on) .pubui{display:none!important}body.pub-on .privonly{display:no
 </div>
 
 <div id="scrapView" hidden>
-<header class="top"><div class="in"><button class="pill" id="scrapBack">&larr; Back</button><b>Scrapbook</b><label class="pill" style="cursor:pointer"><input type="file" id="sfile" accept="image/*" multiple hidden>Add photos</label></div></header>
+<header class="top"><div class="in"><button class="pill" id="scrapBack">&larr; Back</button><b>Scrapbook</b><label class="pill" style="cursor:pointer"><input type="file" id="sfile" accept="image/*,video/*" multiple hidden>Add photos / videos</label></div></header>
 <div class="wrap">
   <div class="shead">
     <p class="k">Scrapbook</p><h2>Keep your favourites.</h2>
-    <p class="snote">Private photos stay on this device only (clearing browser data removes them).<span class="pubui"> Public photos are shared on the site after they are approved.</span></p>
+    <p class="snote">Private photos and videos stay on this device only (clearing browser data removes them).<span class="pubui"> Public photos are shared on the site after they are approved.</span></p>
     <div class="segs pubui"><button class="chip" id="stMine" aria-pressed="true">Private</button><button class="chip" id="stPub" aria-pressed="false">Public</button></div>
     <p class="snote" id="smsg" aria-live="polite"></p>
   </div>
@@ -715,7 +715,7 @@ function addMemory(kind, blob, name) {
   const del = document.createElement("button"); del.className = "chip"; del.textContent = "Delete";
   del.onclick = () => { it.remove(); URL.revokeObjectURL(url); if (!out.children.length) out.innerHTML = '<div class="empty">Photos and videos you take will appear here.</div>'; };
   if (kind === "img") { const ad = document.createElement("button"); ad.className = "chip"; ad.textContent = "Add to scrapbook"; ad.onclick = () => shareStrip(blob); row.append(dl, ad, del); }
-  else row.append(dl, del);
+  else { const ad = document.createElement("button"); ad.className = "chip"; ad.textContent = "Add to scrapbook"; ad.onclick = () => { pending = [blob]; pendingStrip = false; openVis(); }; row.append(dl, ad, del); }
   it.append(m, row); out.prepend(it);
   while (out.children.length > 6) out.lastChild.remove();
   exitFs(); it.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -752,8 +752,21 @@ async function saveFile(blob, name) {
 }
 const ups = [], grid = $("ugrid");
 const loadImg = file => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = URL.createObjectURL(file); });
+const loadVid = file => new Promise(r => {
+  const v = document.createElement("video"); v.muted = true; v.loop = true; v.playsInline = true; v.preload = "auto";
+  v.onloadeddata = () => r(v); v.onerror = () => r(null);
+  v._url = URL.createObjectURL(file); v.src = v._url;
+});
+/* ups items: { kind: "img" | "video", el: Image or <video>, file } */
 async function addFiles(files) {
-  for (const f of files) if (f.type.startsWith("image/")) { const im = await loadImg(f); if (im) ups.push(im); }
+  for (const f of files) {
+    if (f.type.startsWith("image/")) { const im = await loadImg(f); if (im) ups.push({ kind: "img", el: im, file: f }); }
+    else if (f.type.startsWith("video/")) {
+      const v = await loadVid(f);
+      if (v) { v.play().catch(() => {}); ups.push({ kind: "video", el: v, file: f }); }
+      else toast("This video format can't be opened in your browser");
+    }
+  }
   buildUploads();
 }
 $("file").onchange = e => { addFiles(e.target.files); e.target.value = ""; };
@@ -761,28 +774,97 @@ const drop = $("drop");
 ["dragenter", "dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
 ["dragleave", "drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
 drop.addEventListener("drop", e => addFiles(e.dataTransfer.files));
-function renderTo(img, maxSide) {
-  const sc = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
-  const c = document.createElement("canvas"); c.width = Math.round(img.naturalWidth * sc); c.height = Math.round(img.naturalHeight * sc);
-  drawSource(c.getContext("2d"), c.width, c.height, img, img.naturalWidth, img.naturalHeight, false); return c;
+const dims = it => it.kind === "video" ? [it.el.videoWidth, it.el.videoHeight] : [it.el.naturalWidth, it.el.naturalHeight];
+function renderTo(it, maxSide) {
+  const [vw, vh] = dims(it), sc = Math.min(1, maxSide / Math.max(vw, vh));
+  const c = document.createElement("canvas"); c.width = Math.round(vw * sc); c.height = Math.round(vh * sc);
+  drawSource(c.getContext("2d"), c.width, c.height, it.el, vw, vh, false); return c;
 }
 function renderUploads() {
   grid.querySelectorAll("canvas").forEach(c => {
-    const t = renderTo(ups[+c.dataset.i], 520); c.width = t.width; c.height = t.height; c.getContext("2d").drawImage(t, 0, 0);
+    const it = ups[+c.dataset.i]; if (!it || it.kind === "video") return; // videos are drawn by upLoop
+    const t = renderTo(it, 520); c.width = t.width; c.height = t.height; c.getContext("2d").drawImage(t, 0, 0);
   });
+}
+/* uploaded videos: drawn live with the filter, only the ones on screen */
+function upLoop() {
+  if (!$("tab-upload").hidden && !$("app").hidden && !document.hidden) {
+    grid.querySelectorAll("canvas").forEach(c => {
+      const it = ups[+c.dataset.i]; if (!it || it.kind !== "video") return;
+      const r = c.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
+      if (it.el.paused) it.el.play().catch(() => {});
+      drawSource(c.getContext("2d"), c.width, c.height, it.el, it.el.videoWidth, it.el.videoHeight, false);
+    });
+  }
+  requestAnimationFrame(upLoop);
+}
+upLoop();
+/* saving an uploaded video = play it through a hidden canvas with the filter and record that (real time, like the booth recording) */
+let exporting = false;
+async function exportVideo(it) {
+  if (exporting) { toast("Already rendering a video"); return null; }
+  if (!window.MediaRecorder) { toast("Video saving is not supported in this browser"); return null; }
+  exporting = true;
+  const v = document.createElement("video"); v.playsInline = true; v.preload = "auto"; v.src = URL.createObjectURL(it.file);
+  let ac = null, tick = null, id = null;
+  try {
+    await new Promise((res, rej) => { v.onloadeddata = res; v.onerror = rej; });
+    const vw = v.videoWidth, vh = v.videoHeight, sc = Math.min(1, 1280 / Math.max(vw, vh));
+    const c = document.createElement("canvas");
+    c.width = Math.max(2, Math.round(vw * sc / 2) * 2); c.height = Math.max(2, Math.round(vh * sc / 2) * 2);
+    const ctx = c.getContext("2d"), stream = c.captureStream(30);
+    try { // keep the original sound (not played out loud)
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state === "suspended") await ac.resume().catch(() => {});
+      const src = ac.createMediaElementSource(v), dst = ac.createMediaStreamDestination();
+      src.connect(dst); dst.stream.getAudioTracks().forEach(t => stream.addTrack(t));
+    } catch (e) { ac = null; }
+    const mime = pickMime(), r = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined), parts = [];
+    r.ondataavailable = e => e.data.size && parts.push(e.data);
+    const stopped = new Promise(res => r.onstop = res), ended = new Promise(res => v.onended = res);
+    const pump = () => { drawSource(ctx, c.width, c.height, v, vw, vh, false); id = requestAnimationFrame(pump); };
+    v.currentTime = 0; r.start(); pump();
+    try { await v.play(); } catch (e) { v.muted = true; await v.play(); }
+    tick = setInterval(() => { if (v.duration) toast("Rendering video " + Math.min(99, Math.round(v.currentTime / v.duration * 100)) + "%"); }, 1000);
+    toast("Rendering video. Keep this page open.");
+    await ended;
+    cancelAnimationFrame(id); r.stop(); await stopped;
+    const type = r.mimeType || mime || "video/webm";
+    return { blob: new Blob(parts, { type }), ext: type.includes("mp4") ? "mp4" : "webm" };
+  } catch (e) {
+    toast("Could not render this video"); return null;
+  } finally {
+    clearInterval(tick); cancelAnimationFrame(id); URL.revokeObjectURL(v.src); if (ac) ac.close().catch(() => {}); exporting = false;
+  }
 }
 function buildUploads() {
   grid.innerHTML = "";
-  if (!ups.length) { grid.innerHTML = '<div class="empty">No photos yet. The filter you pick above is applied live.</div>'; return; }
-  ups.forEach((img, i) => {
+  if (!ups.length) { grid.innerHTML = '<div class="empty">No photos or videos yet. The filter you pick is applied live.</div>'; return; }
+  ups.forEach((it, i) => {
     const card = document.createElement("div"); card.className = "item";
     const c = document.createElement("canvas"); c.dataset.i = i;
     const row = document.createElement("div"); row.className = "row";
     const s = document.createElement("button"); s.className = "chip"; s.textContent = "Save";
-    s.onclick = () => renderTo(img, 2400).toBlob(b => saveFile(b, "justmishchief-photo-" + (i + 1) + ".png"), "image/png");
     const d = document.createElement("button"); d.className = "chip"; d.textContent = "Remove";
-    d.onclick = () => { ups.splice(i, 1); buildUploads(); };
-    row.append(s, d); card.append(c, row); grid.append(card);
+    d.onclick = () => { if (it.kind === "video") { it.el.pause(); URL.revokeObjectURL(it.el._url); } ups.splice(i, 1); buildUploads(); };
+    if (it.kind === "video") {
+      const vsc = Math.min(1, 520 / Math.max(it.el.videoWidth, it.el.videoHeight));
+      c.width = Math.round(it.el.videoWidth * vsc); c.height = Math.round(it.el.videoHeight * vsc);
+      const ad = document.createElement("button"); ad.className = "chip"; ad.textContent = "Add to scrapbook";
+      const run = async fn => {
+        s.disabled = ad.disabled = true;
+        const o = await exportVideo(it);
+        s.disabled = ad.disabled = false;
+        if (o) fn(o);
+      };
+      s.onclick = () => run(o => saveFile(o.blob, "justmishchief-video-" + (i + 1) + "." + o.ext));
+      ad.onclick = () => run(o => { pending = [o.blob]; pendingStrip = false; openVis(); });
+      row.append(s, ad, d);
+    } else {
+      s.onclick = () => renderTo(it, 2400).toBlob(b => saveFile(b, "justmishchief-photo-" + (i + 1) + ".png"), "image/png");
+      row.append(s, d);
+    }
+    card.append(c, row); grid.append(card);
   });
   renderUploads();
 }
@@ -792,7 +874,8 @@ function buildUploads() {
 
 /* ---- scrapbook ----
    private = saved in this browser only (IndexedDB), public = needs supabase.
-   each saved item: { id, t, kind, blob, strip?, pub? }. strip=true means it came from the booth, those show in the booth window */
+   each saved item: { id, t, kind, blob, strip?, pub? }. strip=true means it came from the booth, those show in the booth window.
+   kind is "img" or "video" (videos are private only) */
 const DB = "indexedDB" in window ? new Promise((res, rej) => {
   const r = indexedDB.open("mishu-booth", 1);
   r.onupgradeneeded = () => r.result.createObjectStore("scrap", { keyPath: "id" });
@@ -905,14 +988,14 @@ async function renderScrap() {
   let items = [];
   try { items = await sdb("readonly", st => st.getAll()); } catch (e) { return msg("The private scrapbook is not available in this browser mode (maybe a private window)."); }
   items.sort((a, b) => b.t - a.t);
-  if (!items.length) return msg("Nothing here yet. Tap Add photos, or add a strip from the booth.");
+  if (!items.length) return msg("Nothing here yet. Tap Add photos / videos, or add something from the booth.");
   items.forEach((it, i) => {
     const u = URL.createObjectURL(it.blob); sUrls.push(u);
     const m = document.createElement(it.kind === "video" ? "video" : "img"); m.src = u;
     if (it.kind === "video") { m.controls = true; m.playsInline = true; } else m.alt = "Scrapbook photo";
-    const ext = (it.blob.type.split("/")[1] || "png").split(";")[0].replace("jpeg", "jpg");
+    const ext = (it.blob.type.split("/")[1] || "png").split(";")[0].replace("jpeg", "jpg").replace("quicktime", "mov");
     const del = chipBtn("Delete", async () => {
-      if (!confirm(it.pub ? "Delete this photo? It will also be removed from the public scrapbook." : "Delete this photo?")) return;
+      if (!confirm(it.pub ? "Delete this photo? It will also be removed from the public scrapbook." : "Delete this " + (it.kind === "video" ? "video" : "photo") + "?")) return;
       if (it.pub) { try { await pubDelete(it.pub.id, it.pub.tok); } catch (e) { return toast("Could not delete the public copy right now"); } }
       await sdb("readwrite", st => st.delete(it.id)); toast("Deleted"); renderScrap(); renderSlots();
     }); del.classList.add("danger");
@@ -927,20 +1010,28 @@ $("stPub").onclick = () => { scrapTab = "pub"; setSegs(); renderScrap(); };
 
 let pending = [], pendingStrip = false;
 const say = t => { $("smsg").textContent = t; };
+const isVid = f => (f.type || "").startsWith("video/");
+const MAX_VID = 200 * 1024 * 1024; // 200MB limit per video, change if you want
 async function openVis() {
   if (!pending.length) return;
   if (!PUBLIC_ON) return $("visPriv").onclick();
-  $("visCount").textContent = pending.length > 1 ? pending.length + " photos" : (pendingStrip ? "this strip" : "this photo");
-  const b = await pubBackend(); $("visPub").disabled = !b;
-  $("visPubNote").textContent = b ? "Added to the site's scrapbook for everyone, after approval." : "Not set up on this site yet.";
+  const hasVid = pending.some(isVid);
+  $("visCount").textContent = pending.length > 1 ? pending.length + " items" : (hasVid ? "this video" : pendingStrip ? "this strip" : "this photo");
+  const b = await pubBackend(); $("visPub").disabled = !b || hasVid;
+  $("visPubNote").textContent = hasVid ? "Videos can only be private." : b ? "Added to the site's scrapbook for everyone, after approval." : "Not set up on this site yet.";
   $("visDlg").hidden = false;
 }
-$("sfile").onchange = e => { pending = [...e.target.files].filter(f => f.type.startsWith("image/")); pendingStrip = false; e.target.value = ""; openVis(); };
+$("sfile").onchange = e => {
+  const all = [...e.target.files].filter(f => f.type.startsWith("image/") || isVid(f));
+  pending = all.filter(f => !isVid(f) || f.size <= MAX_VID);
+  if (pending.length < all.length) toast("Some videos were too big (max 200MB)");
+  pendingStrip = false; e.target.value = ""; openVis();
+};
 function shareStrip(blob) { pending = [blob]; pendingStrip = true; openVis(); }
 $("visCancel").onclick = () => { $("visDlg").hidden = true; pending = []; };
 $("visPriv").onclick = async () => {
   $("visDlg").hidden = true; const n = pending.length;
-  try { for (const f of pending) await scrapAdd(f, "img", { strip: pendingStrip }); say(""); toast(n > 1 ? "Added to private scrapbook" : "Added to your private scrapbook"); }
+  try { for (const f of pending) await scrapAdd(f, isVid(f) ? "video" : "img", { strip: pendingStrip && !isVid(f) }); say(""); toast(n > 1 ? "Added to private scrapbook" : "Added to your private scrapbook"); }
   catch (e) { toast("Private scrapbook not available in this browser mode"); }
   pending = []; scrapTab = "mine"; setSegs(); if (!sview.hidden) renderScrap(); renderSlots();
 };
